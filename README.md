@@ -41,6 +41,7 @@ note3((RULE_MAPPING binds rule to visitors and transformers)) --- B
 ├── specs
 ├── src
 │   └── libcst_code_mods
+│       ├── adapters
 │       ├── core
 │       ├── cst_builders
 │       │   ├── primitives
@@ -56,6 +57,7 @@ note3((RULE_MAPPING binds rule to visitors and transformers)) --- B
 │           └── testing
 │               └── passive
 └── tests
+    ├── adapters
     ├── cst_utils
     ├── rules
     │   ├── custom

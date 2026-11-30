@@ -107,4 +107,4 @@ def get_fqn(cls: BaseCstVisitor | BaseCstTransformer, node: cst.CSTNode) -> str 
     if not isinstance(fqn, cst.metadata.QualifiedName):
         return None
 
-    return fqn.name
+    return fqn.name.lstrip(".")
