@@ -41,23 +41,27 @@ note3((RULE_MAPPING binds rule to visitors and transformers)) --- B
 ├── specs
 ├── src
 │   └── libcst_code_mods
-│       ├── adapters
 │       ├── core
 │       ├── cst_builders
 │       │   ├── primitives
 │       │   └── testing
 │       ├── cst_utils
-│       └── rules
-│           ├── custom
-│           ├── general                                                  # general python lints rather than specialised to a particular lib
-│           │   ├── active                                               # active rules require user configuration before running and run on a subset of entities
-│           │   └── passive                                              # passive rules don't require config and run whenever they see the pattern they alter
-│           ├── pyspark                                                  # rules that are specific to pyspark
-│           │   └── passive
-│           └── testing
-│               └── passive
+│       ├── rules
+│       │   ├── custom
+│       │   ├── general                                                  # general python lints rather than specialised to a particular lib
+│       │   │   ├── active                                               # active rules require user configuration before running and run on a subset of entities
+│       │   │   └── passive                                              # passive rules don't require config and run whenever they see the pattern they alter
+│       │   ├── pyspark                                                  # rules that are specific to pyspark
+│       │   │   └── passive
+│       │   └── testing
+│       │       └── passive
+│       └── sql
+│           ├── config_cache
+│           ├── cst_cache
+│           ├── dependencies
+│           ├── metadata_cache
+│           └── repo_files
 └── tests
-    ├── adapters
     ├── cst_utils
     ├── rules
     │   ├── custom
