@@ -69,10 +69,6 @@ TABLES = (
         ),
     ),
     Table(
-        name="metadata_cache",
-        columns=(Column("path", "VARCHAR", primary_key=True), Column("provider", "VARCHAR"), Column("payload", "BLOB")),
-    ),
-    Table(
         name="repo_file",
         columns=(
             Column("path", "VARCHAR", primary_key=True),
