@@ -45,6 +45,7 @@ note3((RULE_MAPPING binds rule to visitors and transformers)) --- B
 │       │   └── sql
 │       │       ├── config_cache
 │       │       ├── dependency
+│       │       ├── diagnostic
 │       │       └── repo_file
 │       ├── core
 │       ├── cst_builders

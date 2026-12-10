@@ -31,14 +31,9 @@ class DuckDbAdapter:
     def create_tables(self) -> None:
         self.conn.execute(SqlQuery.CREATE_TABLE_CONFIG_CACHE)
         self.insert_config_cache()
+        self.conn.execute(SqlQuery.CREATE_TABLE_DIAGNOSTIC)
         self.conn.execute(SqlQuery.CREATE_TABLE_DEPENDENCY)
         self.conn.execute(SqlQuery.CREATE_TABLE_REPO_FILE)
-
-    def delete_config_cache(self, key: str) -> None:
-        self.conn.execute(SqlQuery.DELETE_CONFIG_CACHE, {"key": key})
-
-    def get_config_cache(self, key: str) -> pl.DataFrame:
-        return self.query(SqlQuery.GET_CONFIG_CACHE, {"key": key})
 
     def insert_config_cache(self) -> None:
         config = {"libcst_version": version("libcst"), "cache_version": CACHE_VERSION}
@@ -46,26 +41,36 @@ class DuckDbAdapter:
             SqlQuery.INSERT_OR_REPLACE_CONFIG_CACHE, [{"key": k, "value": v} for k, v in config.items()]
         )
 
-    def delete_dependency(self, source_path: Path, target_path: Path, dependency_type: str = "import") -> None:
+    def insert_diagnostic(  # noqa: PLR0913
+        self,
+        rule: str,
+        path: Path | str,
+        start_line: int,
+        start_col: int,
+        end_line: int,
+        end_col: int,
+        code: str,
+        instead: str | None = None,
+    ) -> None:
         self.conn.execute(
-            SqlQuery.DELETE_DEPENDENCY,
-            {"source_path": str(source_path), "target_path": str(target_path), "dependency_type": dependency_type},
+            SqlQuery.INSERT_OR_REPLACE_DIAGNOSTIC,
+            {
+                "rule": rule,
+                "path": str(path),
+                "start_line": start_line,
+                "start_col": start_col,
+                "end_line": end_line,
+                "end_col": end_col,
+                "code": code,
+                "instead": instead,
+            },
         )
-
-    def get_dependency(self, source_path: Path) -> pl.DataFrame:
-        return self.query(SqlQuery.GET_DEPENDENCY, {"source_path": str(source_path)})
 
     def insert_dependency(self, source_path: Path, target_path: Path, dependency_type: str = "import") -> None:
         self.conn.execute(
             SqlQuery.INSERT_OR_REPLACE_DEPENDENCY,
             {"source_path": str(source_path), "target_path": str(target_path), "dependency_type": dependency_type},
         )
-
-    def delete_repo_file(self, path: Path) -> None:
-        self.conn.execute(SqlQuery.DELETE_REPO_FILE, {"path": str(path)})
-
-    def get_repo_file(self, path: Path) -> pl.DataFrame:
-        return self.query(SqlQuery.GET_REPO_FILE, {"path": str(path)})
 
     def insert_repo_file(
         self, path: Path, content_hash: str, tree: cst.MetadataWrapper, last_modified: dt.datetime | None

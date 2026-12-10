@@ -61,6 +61,19 @@ class Table:
 TABLES = (
     Table(name="config_cache", columns=(Column("key", "VARCHAR", primary_key=True), Column("value", "VARCHAR"))),
     Table(
+        name="diagnostic",
+        columns=(
+            Column("rule", "VARCHAR", primary_key=True),
+            Column("path", "VARCHAR", primary_key=True),
+            Column("start_line", "INTEGER", primary_key=True),
+            Column("start_col", "INTEGER", primary_key=True),
+            Column("end_line", "INTEGER", primary_key=True),
+            Column("end_col", "INTEGER", primary_key=True),
+            Column("code", "VARCHAR", primary_key=True),
+            Column("instead", "VARCHAR", nullable=True),
+        ),
+    ),
+    Table(
         name="dependency",
         columns=(
             Column("source_path", "VARCHAR", primary_key=True),
