@@ -8,5 +8,6 @@ SELECT
     code,
     instead
 FROM diagnostic
-{where_clause}
+WHERE path IN $paths
+  AND rule IN $rules
 ORDER BY path, start_line, start_col, rule

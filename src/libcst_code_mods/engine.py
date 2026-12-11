@@ -1,7 +1,6 @@
 # repo-map-desc: main entrypoint to the code mods
 from __future__ import annotations
 
-import itertools
 from collections.abc import Iterable, Sequence
 from pathlib import Path
 from types import MappingProxyType
@@ -13,7 +12,6 @@ from libcst_code_mods.adapters.duck_db_adapter import DuckDbAdapter
 from libcst_code_mods.constants import METADATA_DEPS
 from libcst_code_mods.core.cst_context import CstContext
 from libcst_code_mods.core.cst_rule import CstRule
-from libcst_code_mods.core.diagnostics import Diagnostic
 from libcst_code_mods.core.refactoring_rule import RefactoringRule
 from libcst_code_mods.rules._rule_mapping import RULE_MAPPING, RuleMapping, make_rule_mapping_immutable
 from libcst_code_mods.rules.custom.parse import parse_custom_rule_visitors
@@ -29,18 +27,10 @@ def multi_file_refactor(  # noqa: PLR0913
     custom_rules: dict | None = None,
     fix: bool = True,
     format_code: bool = False,
-    adapter: DuckDbAdapter | None = None,
-) -> tuple[dict[Path, str], list[Diagnostic]]:
+    adapter: DuckDbAdapter,
+) -> tuple[dict[Path, str], list[dict[str, object]]]:
     rule_mapping = rule_mapping if rule_mapping is not None else RULE_MAPPING
     custom_rules = custom_rules if custom_rules is not None else {}
-
-    if adapter is None:
-        cache_directory = Path.cwd() / ".libcst_code_mods_cache"
-        cache_directory.mkdir(parents=True, exist_ok=True)
-        (cache_directory / ".gitignore").write_text("# Automatically created by libcst_code_mods.\n*\n")
-        adapter = DuckDbAdapter.new(str(cache_directory / "cache.duckdb"))
-
-    adapter.create_tables()
 
     manager = _get_manager(str(root), paths)
 
@@ -50,34 +40,35 @@ def multi_file_refactor(  # noqa: PLR0913
         for refactoring_rule in refactoring_rules
     }
 
-    diagnostics = list(
-        itertools.chain.from_iterable(
-            [
-                _collect_context(
-                    manager=manager,
-                    refactoring_rules=refactoring_rules,
-                    immutable_rule_mapping=immutable_rule_mapping,
-                    contexts=contexts,
-                    custom_rules=custom_rules,
-                    custom_context=CstContext(Path(root).resolve(), data={}),
-                    path=str(path),
-                    adapter=adapter,
-                )
-                for path in paths
-            ]
+    for path in paths:
+        _collect_context(
+            manager=manager,
+            refactoring_rules=refactoring_rules,
+            immutable_rule_mapping=immutable_rule_mapping,
+            contexts=contexts,
+            custom_rules=custom_rules,
+            custom_context=CstContext(Path(root).resolve(), data={}),
+            path=str(path),
+            adapter=adapter,
         )
-    )
+
+    finalised_diagnostics: list[dict[str, object]] = []
 
     for refactoring_rule in refactoring_rules:
-        if (visitor_factory := immutable_rule_mapping[type(refactoring_rule)].visitor_factory) is not None:
-            diagnostics.extend(visitor_factory.finalize_context(refactoring_rule, contexts[type(refactoring_rule)]))
+        if (visitor_factory := immutable_rule_mapping[type(refactoring_rule)].visitor_factory) is None:
+            continue
+
+        finalised_diagnostics.extend(
+            diagnostic.to_dict()
+            for diagnostic in visitor_factory.finalize_context(refactoring_rule, contexts[type(refactoring_rule)])
+        )
 
     if not fix:
-        return {}, list(dict.fromkeys(diagnostics))
+        return {}, finalised_diagnostics
 
     return (
         _run_transformers(paths, refactoring_rules, immutable_rule_mapping, manager, contexts, format_code=format_code),
-        list(dict.fromkeys(diagnostics)),
+        finalised_diagnostics,
     )
 
 
@@ -124,7 +115,7 @@ def _collect_context(  # noqa: PLR0913
     custom_context: CstContext,
     path: str,
     adapter: DuckDbAdapter,
-) -> list[Diagnostic]:
+) -> None:
     wrapper = manager.get_metadata_wrapper_for_path(path)
 
     native_visitors = [
@@ -136,16 +127,6 @@ def _collect_context(  # noqa: PLR0913
 
     if visitors := [*native_visitors, *custom_visitors]:
         wrapper.visit_batched(visitors)
-        return sorted(
-            itertools.chain.from_iterable(visitor.context.diagnostics for visitor in visitors),
-            key=lambda diagnostic: (
-                diagnostic.code_range.start.line,
-                diagnostic.code_range.start.column,
-                diagnostic.rule,
-                str(diagnostic.path),
-            ),
-        )
-    return []
 
 
 def _get_manager(root: str, paths: Iterable[Path] | None = None) -> FullRepoManager:

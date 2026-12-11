@@ -10,6 +10,7 @@ class SqlQuery(StrEnum):
     INSERT_OR_REPLACE_CONFIG_CACHE = (CURRENT_DIR / "sql/config_cache/insert_or_replace.sql").read_text()
     CREATE_TABLE_DIAGNOSTIC = (CURRENT_DIR / "sql/diagnostic/create_table.sql").read_text()
     GET_DIAGNOSTICS = (CURRENT_DIR / "sql/diagnostic/get.sql").read_text()
+    DELETE_DIAGNOSTICS = (CURRENT_DIR / "sql/diagnostic/delete.sql").read_text()
     INSERT_OR_REPLACE_DIAGNOSTIC = (CURRENT_DIR / "sql/diagnostic/insert_or_replace.sql").read_text()
     CREATE_TABLE_DEPENDENCY = (CURRENT_DIR / "sql/dependency/create_table.sql").read_text()
     INSERT_OR_REPLACE_DEPENDENCY = (CURRENT_DIR / "sql/dependency/insert_or_replace.sql").read_text()
