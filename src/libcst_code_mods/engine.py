@@ -2,13 +2,14 @@
 from __future__ import annotations
 
 import itertools
-from collections.abc import Iterable
+from collections.abc import Iterable, Sequence
 from pathlib import Path
 from types import MappingProxyType
 
 import libcst as cst
 from libcst.metadata import FullRepoManager
 
+from libcst_code_mods.adapters.duck_db_adapter import DuckDbAdapter
 from libcst_code_mods.constants import METADATA_DEPS
 from libcst_code_mods.core.cst_context import CstContext
 from libcst_code_mods.core.cst_rule import CstRule
@@ -21,16 +22,25 @@ from libcst_code_mods.utils import black_format
 
 def multi_file_refactor(  # noqa: PLR0913
     root: Path | str,
-    paths: list[Path],
-    refactoring_rules: list[RefactoringRule],
+    paths: Sequence[Path],
+    refactoring_rules: Sequence[RefactoringRule],
     rule_mapping: RuleMapping | None = None,
     *,
     custom_rules: dict | None = None,
     fix: bool = True,
     format_code: bool = False,
+    adapter: DuckDbAdapter | None = None,
 ) -> tuple[dict[Path, str], list[Diagnostic]]:
     rule_mapping = rule_mapping if rule_mapping is not None else RULE_MAPPING
     custom_rules = custom_rules if custom_rules is not None else {}
+
+    if adapter is None:
+        cache_directory = Path.cwd() / ".libcst_code_mods_cache"
+        cache_directory.mkdir(parents=True, exist_ok=True)
+        (cache_directory / ".gitignore").write_text("# Automatically created by libcst_code_mods.\n*\n")
+        adapter = DuckDbAdapter.new(str(cache_directory / "cache.duckdb"))
+
+    adapter.create_tables()
 
     manager = _get_manager(str(root), paths)
 
@@ -51,6 +61,7 @@ def multi_file_refactor(  # noqa: PLR0913
                     custom_rules=custom_rules,
                     custom_context=CstContext(Path(root).resolve(), data={}),
                     path=str(path),
+                    adapter=adapter,
                 )
                 for path in paths
             ]
@@ -71,8 +82,8 @@ def multi_file_refactor(  # noqa: PLR0913
 
 
 def _run_transformers(  # noqa: PLR0913
-    paths: list[Path],
-    refactoring_rules: list[RefactoringRule],
+    paths: Sequence[Path],
+    refactoring_rules: Sequence[RefactoringRule],
     immutable_rule_mapping: MappingProxyType[type[RefactoringRule], CstRule],
     manager: FullRepoManager,
     contexts: dict[type[RefactoringRule], CstContext],
@@ -106,21 +117,22 @@ def _run_transformers(  # noqa: PLR0913
 
 def _collect_context(  # noqa: PLR0913
     manager: FullRepoManager,
-    refactoring_rules: list[RefactoringRule],
+    refactoring_rules: Sequence[RefactoringRule],
     immutable_rule_mapping: MappingProxyType[type[RefactoringRule], CstRule],
     contexts: dict[type[RefactoringRule], CstContext],
     custom_rules: dict,
     custom_context: CstContext,
     path: str,
+    adapter: DuckDbAdapter,
 ) -> list[Diagnostic]:
     wrapper = manager.get_metadata_wrapper_for_path(path)
 
     native_visitors = [
-        visitor_factory.from_context(path, contexts[type(rule)])
+        visitor_factory.from_context(path, contexts[type(rule)], adapter)
         for rule in refactoring_rules
         if (visitor_factory := immutable_rule_mapping[type(rule)].visitor_factory) is not None
     ]
-    custom_visitors = parse_custom_rule_visitors(custom_rules, path, custom_context) if custom_rules else []
+    custom_visitors = parse_custom_rule_visitors(custom_rules, path, custom_context, adapter) if custom_rules else []
 
     if visitors := [*native_visitors, *custom_visitors]:
         wrapper.visit_batched(visitors)

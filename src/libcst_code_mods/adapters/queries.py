@@ -14,3 +14,4 @@ class SqlQuery(StrEnum):
     INSERT_OR_REPLACE_DEPENDENCY = (CURRENT_DIR / "sql/dependency/insert_or_replace.sql").read_text()
     CREATE_TABLE_REPO_FILE = (CURRENT_DIR / "sql/repo_file/create_table.sql").read_text()
     INSERT_OR_REPLACE_REPO_FILE = (CURRENT_DIR / "sql/repo_file/insert_or_replace.sql").read_text()
+    GET_CHANGED_FILES = (CURRENT_DIR / "sql/get_changed_files.sql").read_text()

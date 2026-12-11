@@ -40,6 +40,7 @@ def main(inp_root: Path | str, config: RefactoringConfig) -> int:
         custom_rules=config.custom_rules,
         fix=config.fix,
         format_code=config.black_format,
+        adapter=cache.adapter,
     )
 
     _print_diagnostics(diagnostics)

@@ -1,12 +1,9 @@
-import datetime as dt
-import pickle
 from importlib.metadata import version
 from pathlib import Path
 from typing import Self
 
 import attrs
 import duckdb
-import libcst as cst
 import polars as pl
 
 from libcst_code_mods.adapters.queries import SqlQuery
@@ -30,13 +27,16 @@ class DuckDbAdapter:
 
     def create_tables(self) -> None:
         self.conn.execute(SqlQuery.CREATE_TABLE_CONFIG_CACHE)
-        self.insert_config_cache()
         self.conn.execute(SqlQuery.CREATE_TABLE_DIAGNOSTIC)
         self.conn.execute(SqlQuery.CREATE_TABLE_DEPENDENCY)
         self.conn.execute(SqlQuery.CREATE_TABLE_REPO_FILE)
 
-    def insert_config_cache(self) -> None:
-        config = {"libcst_version": version("libcst"), "cache_version": CACHE_VERSION}
+    def insert_config_cache(self, config_hash: str) -> None:
+        config = {
+            "libcst_version": version("libcst"),
+            "cache_version": CACHE_VERSION,
+            "refactoring-rules-config": config_hash,
+        }
         self.conn.executemany(
             SqlQuery.INSERT_OR_REPLACE_CONFIG_CACHE, [{"key": k, "value": v} for k, v in config.items()]
         )
@@ -72,15 +72,12 @@ class DuckDbAdapter:
             {"source_path": str(source_path), "target_path": str(target_path), "dependency_type": dependency_type},
         )
 
-    def insert_repo_file(
-        self, path: Path, content_hash: str, tree: cst.MetadataWrapper, last_modified: dt.datetime | None
-    ) -> None:
-        self.conn.execute(
-            SqlQuery.INSERT_OR_REPLACE_REPO_FILE,
-            {
-                "path": str(path),
-                "content_hash": content_hash,
-                "tree": pickle.dumps(tree),
-                "last_modified": last_modified,
-            },
-        )
+    def insert_repo_file(self, path: Path, content_hash: str) -> None:
+        self.conn.execute(SqlQuery.INSERT_OR_REPLACE_REPO_FILE, {"path": str(path), "content_hash": content_hash})
+
+    def get_changed_files(self, paths: list[str], hashes: list[str], config_hash: str) -> tuple[Path, ...]:
+        changed_files = self.conn.execute(
+            SqlQuery.GET_CHANGED_FILES,
+            {"paths": [str(path) for path in paths], "content_hashes": hashes, "config_hash": config_hash},
+        ).fetchall()
+        return tuple(Path(f[0]) for f in changed_files)

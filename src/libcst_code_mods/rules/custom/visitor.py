@@ -9,6 +9,7 @@ import libcst as cst
 import libcst.matchers as m
 from libcst.metadata import PositionProvider
 
+from libcst_code_mods.adapters.duck_db_adapter import DuckDbAdapter
 from libcst_code_mods.core.base_cst_visitor import BaseCstVisitor
 from libcst_code_mods.core.cst_context import CstContext
 
@@ -34,6 +35,7 @@ class CustomDiagnosticVisitor(BaseCstVisitor):
         cls,
         path: str,
         context: CstContext,
+        adapter: DuckDbAdapter,
         rule: str,
         matcher: m.BaseMatcherNode,
         instead: str,
@@ -41,7 +43,9 @@ class CustomDiagnosticVisitor(BaseCstVisitor):
         exclude: tuple[str, ...],
         matcher_name: str,
     ) -> Self:
-        instance = cls(path, context, rule=rule, matcher=matcher, instead=instead, include=include, exclude=exclude)
+        instance = cls(
+            path, adapter, context, rule=rule, matcher=matcher, instead=instead, include=include, exclude=exclude
+        )
         method_name = f"visit_{matcher_name}"
         method = _make_visit_method(method_name)
         setattr(instance, method_name, MethodType(method, instance))
