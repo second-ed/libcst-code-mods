@@ -66,6 +66,15 @@ class DuckDbAdapter:
             },
         )
 
+    def get_diagnostics(self, rules: list[str] | None = None) -> list[dict[str, str | int]]:
+        params = {}
+        where_clause = ""
+
+        if rules:
+            params = {"rules": rules}
+            where_clause = "WHERE rule IN $rules"
+        return self.query(SqlQuery.GET_DIAGNOSTICS.format(where_clause=where_clause), params).to_dicts()
+
     def insert_dependency(self, source_path: Path, target_path: Path, dependency_type: str = "import") -> None:
         self.conn.execute(
             SqlQuery.INSERT_OR_REPLACE_DEPENDENCY,
