@@ -91,14 +91,14 @@ PARENT = Path(__file__).parent
         )
     ],
 )
-def test_identify_duplicated_code(case_name, transformers, expected_diagnostics) -> None:
+def test_identify_duplicated_code(case_name, transformers, expected_diagnostics, adapter) -> None:
     usecase_root = f"{PARENT}/cases/{case_name}"
     before_paths = list(Path(f"{usecase_root}/before").rglob("**/*.py"))
     refactored_code, diagnostics = multi_file_refactor(
-        usecase_root, before_paths, transformers, RULE_MAPPING, fix=False
+        usecase_root, before_paths, transformers, RULE_MAPPING, fix=False, adapter=adapter
     )
     assert not refactored_code
-    assert _diags_to_dicts(diagnostics) == _diags_to_dicts(expected_diagnostics)
+    assert diagnostics == _diags_to_dicts(expected_diagnostics)
 
 
 def _diags_to_dicts(diagnostics: list[Diagnostic]) -> list[dict]:

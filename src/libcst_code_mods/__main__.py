@@ -33,7 +33,8 @@ def main(inp_root: Path | str, config: RefactoringConfig) -> int:
 
     refactoring_rules = [RULES[k].from_dict(v) for k, v in config.rules.items() if k in RULES]
 
-    str_paths, str_rules = [str(p) for p in cache.paths_to_process], list(config.rules) + list(config.custom_rules)
+    str_paths = list(map(str, cache.paths_to_process))
+    str_rules = list(config.rules) + list(config.custom_rules)
     cache.adapter.delete_diagnostics(str_paths, str_rules)
 
     refactored_code, finalised_diagnostics = multi_file_refactor(
@@ -46,7 +47,7 @@ def main(inp_root: Path | str, config: RefactoringConfig) -> int:
         adapter=cache.adapter,
     )
 
-    diagnostics = cache.adapter.get_diagnostics(str_paths, str_rules)
+    diagnostics = cache.adapter.get_diagnostics(str_paths, str_rules, root)
     diagnostics.extend(finalised_diagnostics)
 
     _print_diagnostics(diagnostics)

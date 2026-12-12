@@ -1,6 +1,10 @@
 SELECT
     rule,
-    path,
+    CASE
+        WHEN STARTS_WITH(path, $root)
+        THEN LTRIM(SUBSTRING(path, LENGTH($root) + 1), '/')
+        ELSE path
+    END AS path,
     start_line,
     start_col,
     end_line,

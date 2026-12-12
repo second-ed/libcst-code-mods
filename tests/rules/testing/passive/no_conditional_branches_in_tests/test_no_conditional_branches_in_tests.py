@@ -60,7 +60,7 @@ def test_no_conditional_branches_in_tests(case_name, transformers, expected_diag
     assert not refactored_code
     assert (
         adapter.get_diagnostics(
-            [str(path) for path in before_paths], [RULE_NAME_MAPPING[type(t)] for t in transformers]
+            list(map(str, before_paths)), [RULE_NAME_MAPPING[type(t)] for t in transformers], usecase_root
         )
         == expected_diagnostics
     )

@@ -66,8 +66,8 @@ class DuckDbAdapter:
             },
         )
 
-    def get_diagnostics(self, paths: list[str], rules: list[str]) -> list[dict[str, object]]:
-        return self.query(SqlQuery.GET_DIAGNOSTICS, {"paths": paths, "rules": rules}).to_dicts()
+    def get_diagnostics(self, paths: list[str], rules: list[str], root: Path | str) -> list[dict[str, object]]:
+        return self.query(SqlQuery.GET_DIAGNOSTICS, {"paths": paths, "rules": rules, "root": str(root)}).to_dicts()
 
     def delete_diagnostics(self, paths: list[str], rules: list[str]) -> None:
         self.conn.execute(SqlQuery.DELETE_DIAGNOSTICS, {"paths": paths, "rules": rules})

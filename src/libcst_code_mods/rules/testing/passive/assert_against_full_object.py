@@ -1,16 +1,14 @@
 from collections.abc import Collection, Generator, Sequence
 from itertools import groupby
 from operator import itemgetter
-from pathlib import Path
 from typing import ClassVar
 
 import attrs
 import libcst as cst
 import libcst.matchers as m
-from libcst.metadata import CodeRange, PositionProvider
+from libcst.metadata import PositionProvider
 
 from libcst_code_mods.core.base_cst_visitor import BaseCstVisitor
-from libcst_code_mods.core.diagnostics import Diagnostic, relative_path
 from libcst_code_mods.core.refactoring_rule import RefactoringRule
 from libcst_code_mods.rules._cst_utils import normalise
 from libcst_code_mods.rules._rule_mapping import RULE_NAME_MAPPING, register_rule, register_rule_visitor
@@ -40,14 +38,15 @@ class AssertAgainstFullObjectVisitor(BaseCstVisitor):
         first_position = self.get_metadata(PositionProvider, statements[0].body[0])
         last_position = self.get_metadata(PositionProvider, statements[-1].body[0])
         self.context.paths.add(self.path)
-        self.context.diagnostics.add(
-            Diagnostic(
-                rule=RULE_NAME_MAPPING[self.__class__],
-                path=relative_path(Path(self.path), self.context.root),
-                code_range=CodeRange(start=first_position.start, end=last_position.end),
-                code="".join(normalise(statement) for statement in statements),
-                instead="Assert against the entire object, not one of its attributes or subscripts.",
-            )
+        self.adapter.insert_diagnostic(
+            RULE_NAME_MAPPING[self.__class__],
+            self.path,
+            first_position.start.line,
+            first_position.start.column,
+            last_position.end.line,
+            last_position.end.column,
+            "".join(normalise(statement) for statement in statements),
+            "Assert against the entire object, not one of its attributes or subscripts.",
         )
 
 

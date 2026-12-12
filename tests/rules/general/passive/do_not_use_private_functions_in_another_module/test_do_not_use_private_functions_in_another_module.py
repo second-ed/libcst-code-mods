@@ -75,7 +75,7 @@ def test_do_not_use_private_functions_in_another_module(case_name, transformers,
     assert not refactored_code
     assert (
         adapter.get_diagnostics(
-            [str(path) for path in before_paths], ["do_not_use_private_functions_in_another_module"]
+            list(map(str, before_paths)), ["do_not_use_private_functions_in_another_module"], usecase_root
         )
         == expected_diagnostics
     )

@@ -42,4 +42,6 @@ def test_custom_diagnostic_visitor(case_name, custom_rules, expected_diagnostics
         usecase_root, before_paths, [], RULE_MAPPING, custom_rules=custom_rules, format_code=True, adapter=adapter
     )
     assert not refactored_code
-    assert adapter.get_diagnostics([str(path) for path in before_paths], list(custom_rules)) == expected_diagnostics
+    assert (
+        adapter.get_diagnostics(list(map(str, before_paths)), list(custom_rules), usecase_root) == expected_diagnostics
+    )

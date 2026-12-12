@@ -31,7 +31,7 @@ def test_parametrize_similar_tests(case_name, transformers, expected_diagnostics
     )
     assert (
         adapter.get_diagnostics(
-            [str(path) for path in before_paths], [RULE_NAME_MAPPING[type(t)] for t in transformers]
+            list(map(str, before_paths)), [RULE_NAME_MAPPING[type(t)] for t in transformers], usecase_root
         )
         == expected_diagnostics
     )
