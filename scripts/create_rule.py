@@ -34,7 +34,7 @@ TEST_FILE = """from pathlib import Path
 
 import pytest
 
-from libcst_code_mods.rules._rule_mapping import RULE_MAPPING
+from libcst_code_mods.rules._rule_mapping import RULE_MAPPING, RULE_NAME_MAPPING
 from libcst_code_mods.rules.{rule_path} import {cls_name}
 from libcst_code_mods.engine import multi_file_refactor
 from tests.conftest import code_map_to_rows, diff_code_lfs, paths_to_rows, rows_to_lf

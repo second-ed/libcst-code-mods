@@ -3,7 +3,7 @@ from pathlib import Path
 import pytest
 
 from libcst_code_mods.engine import multi_file_refactor
-from libcst_code_mods.rules._rule_mapping import RULE_MAPPING
+from libcst_code_mods.rules._rule_mapping import RULE_MAPPING, RULE_NAME_MAPPING
 from libcst_code_mods.rules.testing.passive.parametrize_similar_tests import ParametrizeSimilarTests
 from tests.conftest import code_map_to_rows, diff_code_lfs, paths_to_rows, rows_to_lf
 
@@ -13,13 +13,13 @@ PARENT = Path(__file__).parent
 @pytest.mark.parametrize(
     ("case_name", "transformers", "expected_diagnostics"), [pytest.param("case_1", [ParametrizeSimilarTests()], [])]
 )
-def test_parametrize_similar_tests(case_name, transformers, expected_diagnostics) -> None:
+def test_parametrize_similar_tests(case_name, transformers, expected_diagnostics, adapter) -> None:
     usecase_root = f"{PARENT}/cases/{case_name}"
     before_paths = list(Path(f"{usecase_root}/before").rglob("**/*.py"))
     after_paths = list(Path(f"{usecase_root}/after").rglob("**/*.py"))
 
-    refactored_code, diagnostics = multi_file_refactor(
-        usecase_root, before_paths, transformers, RULE_MAPPING, format_code=True
+    refactored_code, _finalised_diagnostics = multi_file_refactor(
+        usecase_root, before_paths, transformers, RULE_MAPPING, format_code=True, adapter=adapter
     )
     assert refactored_code
     assert (
@@ -29,4 +29,9 @@ def test_parametrize_similar_tests(case_name, transformers, expected_diagnostics
         )
         == {}
     )
-    assert diagnostics == expected_diagnostics
+    assert (
+        adapter.get_diagnostics(
+            [str(path) for path in before_paths], [RULE_NAME_MAPPING[type(t)] for t in transformers]
+        )
+        == expected_diagnostics
+    )

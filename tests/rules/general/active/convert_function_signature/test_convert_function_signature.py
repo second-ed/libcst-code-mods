@@ -14,13 +14,13 @@ PARENT = Path(__file__).parent
     ("case_name", "transformers"),
     [pytest.param("case_1", [ConvertFunctionSignature("add", "new_sum", {"a": "value_1", "b": "value_2"})])],
 )
-def test_convert_function_signature(case_name, transformers) -> None:
+def test_convert_function_signature(case_name, transformers, adapter) -> None:
     usecase_root = f"{PARENT}/cases/{case_name}"
     before_paths = list(Path(f"{usecase_root}/before").rglob("**/*.py"))
     after_paths = list(Path(f"{usecase_root}/after").rglob("**/*.py"))
 
     refactored_code, _diagnostics = multi_file_refactor(
-        usecase_root, before_paths, transformers, RULE_MAPPING, format_code=True
+        usecase_root, before_paths, transformers, RULE_MAPPING, format_code=True, adapter=adapter
     )
     assert refactored_code
     assert (

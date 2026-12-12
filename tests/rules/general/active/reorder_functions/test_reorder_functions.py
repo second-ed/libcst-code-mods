@@ -14,13 +14,13 @@ PARENT = Path(__file__).parent
     ("case_name", "transformers", "expected_diagnostics"),
     [pytest.param("case_1", [ReorderFunctions([str(PARENT / "cases/case_1/before/file_1.py")])], [])],
 )
-def test_reorder_functions(case_name, transformers, expected_diagnostics) -> None:
+def test_reorder_functions(case_name, transformers, expected_diagnostics, adapter) -> None:
     usecase_root = f"{PARENT}/cases/{case_name}"
     before_paths = list(Path(f"{usecase_root}/before").rglob("**/*.py"))
     after_paths = list(Path(f"{usecase_root}/after").rglob("**/*.py"))
 
     refactored_code, _diagnostics = multi_file_refactor(
-        usecase_root, before_paths, transformers, RULE_MAPPING, format_code=True
+        usecase_root, before_paths, transformers, RULE_MAPPING, format_code=True, adapter=adapter
     )
     assert refactored_code
     assert (

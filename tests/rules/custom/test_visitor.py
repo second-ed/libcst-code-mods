@@ -1,9 +1,7 @@
 from pathlib import Path
 
 import pytest
-from libcst.metadata import CodePosition, CodeRange
 
-from libcst_code_mods.core.diagnostics import Diagnostic
 from libcst_code_mods.engine import multi_file_refactor
 from libcst_code_mods.rules._rule_mapping import RULE_MAPPING
 
@@ -22,23 +20,26 @@ PARENT = Path(__file__).parent
                 }
             },
             [
-                Diagnostic(
-                    rule="no_print",
-                    path=Path("before/file_1.py"),
-                    code_range=CodeRange(CodePosition(1, 0), CodePosition(1, 13)),
-                    code='print("blah")',
-                    instead="use the project logger",
-                )
+                {
+                    "rule": "no_print",
+                    "path": "before/file_1.py",
+                    "start_line": 1,
+                    "start_col": 0,
+                    "end_line": 1,
+                    "end_col": 13,
+                    "code": 'print("blah")',
+                    "instead": "use the project logger",
+                }
             ],
         )
     ],
 )
-def test_custom_diagnostic_visitor(case_name, custom_rules, expected_diagnostics) -> None:
+def test_custom_diagnostic_visitor(case_name, custom_rules, expected_diagnostics, adapter) -> None:
     usecase_root = f"{PARENT}/cases/{case_name}"
     before_paths = list(Path(f"{usecase_root}/before").rglob("**/*.py"))
 
-    refactored_code, diagnostics = multi_file_refactor(
-        usecase_root, before_paths, [], RULE_MAPPING, custom_rules=custom_rules, format_code=True
+    refactored_code, _finalised_diagnostics = multi_file_refactor(
+        usecase_root, before_paths, [], RULE_MAPPING, custom_rules=custom_rules, format_code=True, adapter=adapter
     )
     assert not refactored_code
-    assert diagnostics == expected_diagnostics
+    assert adapter.get_diagnostics([str(path) for path in before_paths], list(custom_rules)) == expected_diagnostics

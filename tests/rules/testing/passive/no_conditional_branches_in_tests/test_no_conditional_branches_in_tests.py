@@ -1,11 +1,9 @@
 from pathlib import Path
 
 import pytest
-from libcst.metadata import CodePosition, CodeRange
 
-from libcst_code_mods.core.diagnostics import Diagnostic
 from libcst_code_mods.engine import multi_file_refactor
-from libcst_code_mods.rules._rule_mapping import RULE_MAPPING
+from libcst_code_mods.rules._rule_mapping import RULE_MAPPING, RULE_NAME_MAPPING
 from libcst_code_mods.rules.testing.passive.no_conditional_branches_in_tests import NoConditionalBranchesInTests
 
 PARENT = Path(__file__).parent
@@ -18,37 +16,51 @@ PARENT = Path(__file__).parent
             "case_1",
             [NoConditionalBranchesInTests()],
             [
-                Diagnostic(
-                    "no_conditional_branches_in_tests",
-                    Path("before/test_file_1.py"),
-                    CodeRange(CodePosition(6, 4), CodePosition(9, 20)),
-                    "if a:\n    res = 1 == 1\nelse:\n    res = 1 == 0\n",
-                    "Replace the conditional with separate test cases or parametrized inputs so each behavior is tested directly.",
-                ),
-                Diagnostic(
-                    "no_conditional_branches_in_tests",
-                    Path("before/test_file_1.py"),
-                    CodeRange(CodePosition(14, 4), CodePosition(15, 18)),
-                    "if a:\n    result = 1\n",
-                    "Replace the conditional with separate test cases or parametrized inputs so each behavior is tested directly.",
-                ),
-                Diagnostic(
-                    "no_conditional_branches_in_tests",
-                    Path("before/test_file_1.py"),
-                    CodeRange(CodePosition(19, 4), CodePosition(24, 18)),
-                    "if a:\n    result = 1\nelif b:\n    result = 2\nelse:\n    result = 3\n",
-                    "Replace the conditional with separate test cases or parametrized inputs so each behavior is tested directly.",
-                ),
+                {
+                    "rule": "no_conditional_branches_in_tests",
+                    "path": "before/test_file_1.py",
+                    "start_line": 6,
+                    "start_col": 4,
+                    "end_line": 9,
+                    "end_col": 20,
+                    "code": "if a:\n    res = 1 == 1\nelse:\n    res = 1 == 0",
+                    "instead": "Replace the conditional with separate test cases or parametrized inputs so each behavior is tested directly.",
+                },
+                {
+                    "rule": "no_conditional_branches_in_tests",
+                    "path": "before/test_file_1.py",
+                    "start_line": 14,
+                    "start_col": 4,
+                    "end_line": 15,
+                    "end_col": 18,
+                    "code": "if a:\n    result = 1",
+                    "instead": "Replace the conditional with separate test cases or parametrized inputs so each behavior is tested directly.",
+                },
+                {
+                    "rule": "no_conditional_branches_in_tests",
+                    "path": "before/test_file_1.py",
+                    "start_line": 19,
+                    "start_col": 4,
+                    "end_line": 24,
+                    "end_col": 18,
+                    "code": "if a:\n    result = 1\nelif b:\n    result = 2\nelse:\n    result = 3",
+                    "instead": "Replace the conditional with separate test cases or parametrized inputs so each behavior is tested directly.",
+                },
             ],
         )
     ],
 )
-def test_no_conditional_branches_in_tests(case_name, transformers, expected_diagnostics) -> None:
+def test_no_conditional_branches_in_tests(case_name, transformers, expected_diagnostics, adapter) -> None:
     usecase_root = f"{PARENT}/cases/{case_name}"
     before_paths = list(Path(f"{usecase_root}/before").rglob("**/*.py"))
 
-    refactored_code, diagnostics = multi_file_refactor(
-        usecase_root, before_paths, transformers, RULE_MAPPING, format_code=True
+    refactored_code, _finalised_diagnostics = multi_file_refactor(
+        usecase_root, before_paths, transformers, RULE_MAPPING, format_code=True, adapter=adapter
     )
     assert not refactored_code
-    assert diagnostics == expected_diagnostics
+    assert (
+        adapter.get_diagnostics(
+            [str(path) for path in before_paths], [RULE_NAME_MAPPING[type(t)] for t in transformers]
+        )
+        == expected_diagnostics
+    )

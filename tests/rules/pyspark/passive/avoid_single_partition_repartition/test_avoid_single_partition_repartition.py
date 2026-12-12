@@ -1,11 +1,9 @@
 from pathlib import Path
 
 import pytest
-from libcst.metadata import CodePosition, CodeRange
 
-from libcst_code_mods.core.diagnostics import Diagnostic
 from libcst_code_mods.engine import multi_file_refactor
-from libcst_code_mods.rules._rule_mapping import RULE_MAPPING
+from libcst_code_mods.rules._rule_mapping import RULE_MAPPING, RULE_NAME_MAPPING
 from libcst_code_mods.rules.pyspark.passive.avoid_single_partition_repartition import AvoidSinglePartitionRepartition
 
 PARENT = Path(__file__).parent
@@ -18,30 +16,41 @@ PARENT = Path(__file__).parent
             "case_1",
             [AvoidSinglePartitionRepartition()],
             [
-                Diagnostic(
-                    "avoid_single_partition_repartition",
-                    Path("before/file_1.py"),
-                    CodeRange(CodePosition(10, 4), CodePosition(10, 45)),
-                    'df.repartition(1).write.parquet("./blah")',
-                    "This call forces 1 output partition. Remove it or use a partition count that matches the workload.",
-                ),
-                Diagnostic(
-                    "avoid_single_partition_repartition",
-                    Path("before/file_1.py"),
-                    CodeRange(CodePosition(14, 4), CodePosition(14, 42)),
-                    'df.coalesce(1).write.parquet("./blah")',
-                    "This call forces 1 output partition. Remove it or use a partition count that matches the workload.",
-                ),
+                {
+                    "rule": "avoid_single_partition_repartition",
+                    "path": "before/file_1.py",
+                    "start_line": 10,
+                    "start_col": 4,
+                    "end_line": 10,
+                    "end_col": 45,
+                    "code": 'df.repartition(1).write.parquet("./blah")',
+                    "instead": "This call forces 1 output partition. Remove it or use a partition count that matches the workload.",
+                },
+                {
+                    "rule": "avoid_single_partition_repartition",
+                    "path": "before/file_1.py",
+                    "start_line": 14,
+                    "start_col": 4,
+                    "end_line": 14,
+                    "end_col": 42,
+                    "code": 'df.coalesce(1).write.parquet("./blah")',
+                    "instead": "This call forces 1 output partition. Remove it or use a partition count that matches the workload.",
+                },
             ],
         )
     ],
 )
-def test_avoid_single_partition_repartition(case_name, transformers, expected_diagnostics) -> None:
+def test_avoid_single_partition_repartition(case_name, transformers, expected_diagnostics, adapter) -> None:
     usecase_root = f"{PARENT}/cases/{case_name}"
     before_paths = list(Path(f"{usecase_root}/before").rglob("**/*.py"))
 
-    refactored_code, diagnostics = multi_file_refactor(
-        usecase_root, before_paths, transformers, RULE_MAPPING, format_code=True
+    refactored_code, _finalised_diagnostics = multi_file_refactor(
+        usecase_root, before_paths, transformers, RULE_MAPPING, format_code=True, adapter=adapter
     )
     assert not refactored_code
-    assert diagnostics == expected_diagnostics
+    assert (
+        adapter.get_diagnostics(
+            [str(path) for path in before_paths], [RULE_NAME_MAPPING[type(t)] for t in transformers]
+        )
+        == expected_diagnostics
+    )

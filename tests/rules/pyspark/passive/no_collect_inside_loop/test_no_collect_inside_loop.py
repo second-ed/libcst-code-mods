@@ -1,11 +1,9 @@
 from pathlib import Path
 
 import pytest
-from libcst.metadata import CodePosition, CodeRange
 
-from libcst_code_mods.core.diagnostics import Diagnostic
 from libcst_code_mods.engine import multi_file_refactor
-from libcst_code_mods.rules._rule_mapping import RULE_MAPPING
+from libcst_code_mods.rules._rule_mapping import RULE_MAPPING, RULE_NAME_MAPPING
 from libcst_code_mods.rules.pyspark.passive.no_collect_inside_loop import NoCollectInsideLoop
 
 PARENT = Path(__file__).parent
@@ -18,23 +16,31 @@ PARENT = Path(__file__).parent
             "case_1",
             [NoCollectInsideLoop()],
             [
-                Diagnostic(
-                    rule="no_collect_inside_loop",
-                    path=Path("before/file_1.py"),
-                    code_range=CodeRange(start=CodePosition(13, 4), end=CodePosition(14, 48)),
-                    code='for i in range(10):\n    df.withColumn("thing", lit(i)).collect()\n',
-                    instead="build one distributed operation outside the loop",
-                )
+                {
+                    "rule": "no_collect_inside_loop",
+                    "path": "before/file_1.py",
+                    "start_line": 13,
+                    "start_col": 4,
+                    "end_line": 14,
+                    "end_col": 48,
+                    "code": 'for i in range(10):\n    df.withColumn("thing", lit(i)).collect()',
+                    "instead": "build one distributed operation outside the loop",
+                }
             ],
         )
     ],
 )
-def test_no_collect_inside_loop(case_name, transformers, expected_diagnostics) -> None:
+def test_no_collect_inside_loop(case_name, transformers, expected_diagnostics, adapter) -> None:
     usecase_root = f"{PARENT}/cases/{case_name}"
     before_paths = list(Path(f"{usecase_root}/before").rglob("**/*.py"))
 
-    refactored_code, diagnostics = multi_file_refactor(
-        usecase_root, before_paths, transformers, RULE_MAPPING, format_code=True
+    refactored_code, _finalised_diagnostics = multi_file_refactor(
+        usecase_root, before_paths, transformers, RULE_MAPPING, format_code=True, adapter=adapter
     )
     assert not refactored_code
-    assert diagnostics == expected_diagnostics
+    assert (
+        adapter.get_diagnostics(
+            [str(path) for path in before_paths], [RULE_NAME_MAPPING[type(t)] for t in transformers]
+        )
+        == expected_diagnostics
+    )
