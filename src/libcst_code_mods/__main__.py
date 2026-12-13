@@ -47,7 +47,7 @@ def main(inp_root: Path | str, config: RefactoringConfig) -> int:
         adapter=cache.adapter,
     )
 
-    diagnostics = cache.adapter.get_diagnostics(str_paths, str_rules, root)
+    diagnostics = cache.adapter.get_diagnostics(list(map(str, paths)), str_rules, root)
     diagnostics.extend(finalised_diagnostics)
 
     _print_diagnostics(diagnostics)

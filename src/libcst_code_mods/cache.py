@@ -43,7 +43,6 @@ class RefactoringCache:
 
         for path in self.all_paths:
             self.adapter.insert_repo_file(path, _path_sha256(path))
-        self.adapter.insert_repo_file(Path(self.cache_path.stem), _path_sha256(self.cache_path))
 
 
 def _path_sha256(path: Path) -> str:
