@@ -56,12 +56,13 @@ note3((RULE_MAPPING binds rule to visitors and transformers)) --- B
 │       │   └── testing
 │       │       └── passive
 │       └── v2
-│           └── adapters
-│               └── sql
-│                   ├── config_cache
-│                   ├── dependency
-│                   ├── diagnostic
-│                   └── repo_file
+│           ├── adapters
+│           │   └── sql
+│           │       ├── config_cache
+│           │       ├── dependency
+│           │       ├── diagnostic
+│           │       └── repo_file
+│           └── core
 └── tests
     ├── cst_utils
     ├── rules
