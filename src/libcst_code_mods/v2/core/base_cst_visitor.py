@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from collections.abc import Collection
 from pathlib import Path
-from typing import ClassVar
+from typing import ClassVar, Self
 
 import attrs
 import libcst as cst
@@ -20,6 +20,10 @@ class BaseCstVisitor(BaseMetadataVisitor):
     adapter: DuckDbAdapter
     roots_config: RootsConfig
     path: Path
+
+    @classmethod
+    def new(cls, adapter: DuckDbAdapter, roots_config: RootsConfig) -> Self:
+        return cls(adapter=adapter, roots_config=roots_config, path=roots_config.root)
 
     def add_diagnostic(self, node: cst.CSTNode, rule: str, instead: str | None = None) -> None:
         code_range: cst.metadata.CodeRange = self.get_metadata(cst.metadata.PositionProvider, node)
