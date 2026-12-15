@@ -6,7 +6,7 @@ import attrs
 import duckdb
 import polars as pl
 
-from libcst_code_mods.adapters.queries import SqlQuery
+from libcst_code_mods.v2.adapters.queries import SqlQuery
 
 CACHE_VERSION = 1
 

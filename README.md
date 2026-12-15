@@ -41,26 +41,27 @@ note3((RULE_MAPPING binds rule to visitors and transformers)) --- B
 ├── specs
 ├── src
 │   └── libcst_code_mods
-│       ├── adapters
-│       │   └── sql
-│       │       ├── config_cache
-│       │       ├── dependency
-│       │       ├── diagnostic
-│       │       └── repo_file
 │       ├── core
 │       ├── cst_builders
 │       │   ├── primitives
 │       │   └── testing
 │       ├── cst_utils
-│       └── rules
-│           ├── custom
-│           ├── general                                                  # general python lints rather than specialised to a particular lib
-│           │   ├── active                                               # active rules require user configuration before running and run on a subset of entities
-│           │   └── passive                                              # passive rules don't require config and run whenever they see the pattern they alter
-│           ├── pyspark                                                  # rules that are specific to pyspark
-│           │   └── passive
-│           └── testing
-│               └── passive
+│       ├── rules
+│       │   ├── custom
+│       │   ├── general                                                  # general python lints rather than specialised to a particular lib
+│       │   │   ├── active                                               # active rules require user configuration before running and run on a subset of entities
+│       │   │   └── passive                                              # passive rules don't require config and run whenever they see the pattern they alter
+│       │   ├── pyspark                                                  # rules that are specific to pyspark
+│       │   │   └── passive
+│       │   └── testing
+│       │       └── passive
+│       └── v2
+│           └── adapters
+│               └── sql
+│                   ├── config_cache
+│                   ├── dependency
+│                   ├── diagnostic
+│                   └── repo_file
 └── tests
     ├── cst_utils
     ├── rules

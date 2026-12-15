@@ -5,8 +5,8 @@ from typing import Self
 
 import attrs
 
-from libcst_code_mods.adapters.duck_db_adapter import DuckDbAdapter
 from libcst_code_mods.config import RefactoringConfig
+from libcst_code_mods.v2.adapters.duck_db_adapter import DuckDbAdapter
 
 
 @attrs.define

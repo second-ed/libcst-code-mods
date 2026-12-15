@@ -8,7 +8,6 @@ from types import MappingProxyType
 import libcst as cst
 from libcst.metadata import FullRepoManager
 
-from libcst_code_mods.adapters.duck_db_adapter import DuckDbAdapter
 from libcst_code_mods.constants import METADATA_DEPS
 from libcst_code_mods.core.cst_context import CstContext
 from libcst_code_mods.core.cst_rule import CstRule
@@ -16,6 +15,7 @@ from libcst_code_mods.core.refactoring_rule import RefactoringRule
 from libcst_code_mods.rules._rule_mapping import RULE_MAPPING, RuleMapping, make_rule_mapping_immutable
 from libcst_code_mods.rules.custom.parse import parse_custom_rule_visitors
 from libcst_code_mods.utils import black_format
+from libcst_code_mods.v2.adapters.duck_db_adapter import DuckDbAdapter
 
 
 def multi_file_refactor(  # noqa: PLR0913
