@@ -13,9 +13,7 @@ from libcst_code_mods.v2.adapters.duck_db_adapter import DuckDbAdapter
 
 @pytest.fixture
 def adapter() -> DuckDbAdapter:
-    adapter = DuckDbAdapter.new()
-    adapter.create_tables()
-    return adapter
+    return DuckDbAdapter.new()
 
 
 def code_map_to_rows(code_map: dict[Path, str], code_col_name: str) -> list[dict[str, str]]:

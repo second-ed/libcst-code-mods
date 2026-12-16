@@ -6,7 +6,7 @@ import attrs
 import duckdb
 import polars as pl
 
-from libcst_code_mods.v2.adapters.queries import SqlQuery
+from libcst_code_mods.v2.adapters.queries import SqlQuery, SqlType
 
 CACHE_VERSION = 1
 
@@ -17,7 +17,7 @@ class DuckDbAdapter:
 
     @classmethod
     def new(cls, db_name: str = ":memory:") -> Self:
-        return cls(duckdb.connect(db_name))
+        return cls(duckdb.connect(db_name)).create_types().create_tables()
 
     def query(self, query: str, parameters: object | None = None) -> pl.DataFrame:
         return self.conn.sql(query, params=parameters).pl()
@@ -30,6 +30,11 @@ class DuckDbAdapter:
         self.conn.execute(SqlQuery.CREATE_TABLE_DIAGNOSTIC)
         self.conn.execute(SqlQuery.CREATE_TABLE_DEPENDENCY)
         self.conn.execute(SqlQuery.CREATE_TABLE_REPO_FILE)
+        return self
+
+    def create_types(self) -> Self:
+        for sql in SqlType._value2member_map_:
+            self.conn.execute(sql)
         return self
 
     def insert_config_cache(self, config_hash: str) -> Self:
