@@ -26,9 +26,7 @@ class RefactoringCache:
         adapter = DuckDbAdapter.new(str(cache_path))
         adapter.create_tables()
 
-        paths_to_process = adapter.get_changed_files(
-            [str(path) for path in paths], [_path_sha256(path) for path in paths], config_sha256
-        )
+        paths_to_process = adapter.get_changed_files(paths, [_path_sha256(path) for path in paths], config_sha256)
 
         return cls(
             cache_path=cache_path,

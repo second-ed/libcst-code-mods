@@ -81,7 +81,7 @@ class DuckDbAdapter:
     def insert_repo_file(self, path: Path, content_hash: str) -> None:
         self.conn.execute(SqlQuery.INSERT_OR_REPLACE_REPO_FILE, {"path": str(path), "content_hash": content_hash})
 
-    def get_changed_files(self, paths: list[str], hashes: list[str], config_hash: str) -> tuple[Path, ...]:
+    def get_changed_files(self, paths: list[Path], hashes: list[str], config_hash: str) -> tuple[Path, ...]:
         changed_files = self.conn.execute(
             SqlQuery.GET_CHANGED_FILES,
             {"paths": [str(path) for path in paths], "content_hashes": hashes, "config_hash": config_hash},

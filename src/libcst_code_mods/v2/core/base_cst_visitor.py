@@ -8,7 +8,7 @@ import attrs
 import libcst as cst
 
 from libcst_code_mods.v2.adapters.duck_db_adapter import DuckDbAdapter
-from libcst_code_mods.v2.core.roots_config import RootsConfig
+from libcst_code_mods.v2.config.roots_config import RootsConfig
 
 
 class BaseMetadataVisitor(cst.BatchableCSTVisitor):

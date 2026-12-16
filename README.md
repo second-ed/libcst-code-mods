@@ -62,7 +62,9 @@ note3((RULE_MAPPING binds rule to visitors and transformers)) --- B
 │           │       ├── dependency
 │           │       ├── diagnostic
 │           │       └── repo_file
-│           └── core
+│           ├── config
+│           ├── core
+│           └── visitors
 └── tests
     ├── cst_utils
     ├── rules
