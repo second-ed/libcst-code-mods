@@ -57,6 +57,9 @@ def _json_sha256(value: dict) -> str:
 
 
 def create_cache_dir_if_not_exists(cache_path: Path | None) -> Path:
+    if cache_path in (":memory:", Path(":memory:")):
+        return cache_path
+
     if cache_path is None:
         cache_path = Path.cwd() / ".libcst_code_mods_cache" / "cache"
 
