@@ -26,10 +26,10 @@ class DuckDbAdapter:
         return self.query("SHOW TABLES;")
 
     def create_tables(self) -> Self:
-        self.conn.execute(SqlQuery.CREATE_TABLE_CONFIG_CACHE)
-        self.conn.execute(SqlQuery.CREATE_TABLE_DIAGNOSTIC)
-        self.conn.execute(SqlQuery.CREATE_TABLE_DEPENDENCY)
-        self.conn.execute(SqlQuery.CREATE_TABLE_REPO_FILE)
+        for name, member in SqlQuery._member_map_.items():
+            if not name.startswith("CREATE_TABLE_"):
+                continue
+            self.conn.execute(member.value)
         return self
 
     def create_types(self) -> Self:
@@ -43,9 +43,7 @@ class DuckDbAdapter:
             "cache_version": CACHE_VERSION,
             "refactoring-rules-config": config_hash,
         }
-        self.conn.executemany(
-            SqlQuery.INSERT_OR_REPLACE_CONFIG_CACHE, [{"key": k, "value": v} for k, v in config.items()]
-        )
+        self.conn.executemany(SqlQuery.INSERT_CONFIG_CACHE, [{"key": k, "value": v} for k, v in config.items()])
         return self
 
     def insert_diagnostic(  # noqa: PLR0913
@@ -60,7 +58,7 @@ class DuckDbAdapter:
         instead: str | None = None,
     ) -> Self:
         self.conn.execute(
-            SqlQuery.INSERT_OR_REPLACE_DIAGNOSTIC,
+            SqlQuery.INSERT_DIAGNOSTIC,
             {
                 "rule": rule,
                 "path": str(path),
@@ -75,21 +73,21 @@ class DuckDbAdapter:
         return self
 
     def get_diagnostics(self, paths: list[str], rules: list[str], root: Path | str) -> list[dict[str, object]]:
-        return self.query(SqlQuery.GET_DIAGNOSTICS, {"paths": paths, "rules": rules, "root": str(root)}).to_dicts()
+        return self.query(SqlQuery.GET_DIAGNOSTIC, {"paths": paths, "rules": rules, "root": str(root)}).to_dicts()
 
     def delete_diagnostics(self, paths: list[str], rules: list[str]) -> Self:
-        self.conn.execute(SqlQuery.DELETE_DIAGNOSTICS, {"paths": paths, "rules": rules})
+        self.conn.execute(SqlQuery.DELETE_DIAGNOSTIC, {"paths": paths, "rules": rules})
         return self
 
     def insert_dependency(self, source_path: Path, target_path: Path, dependency_type: str = "import") -> Self:
         self.conn.execute(
-            SqlQuery.INSERT_OR_REPLACE_DEPENDENCY,
+            SqlQuery.INSERT_DEPENDENCY,
             {"source_path": str(source_path), "target_path": str(target_path), "dependency_type": dependency_type},
         )
         return self
 
     def insert_repo_file(self, path: Path, content_hash: str) -> Self:
-        self.conn.execute(SqlQuery.INSERT_OR_REPLACE_REPO_FILE, {"path": str(path), "content_hash": content_hash})
+        self.conn.execute(SqlQuery.INSERT_REPO_FILE, {"path": str(path), "content_hash": content_hash})
         return self
 
     def get_changed_files(self, paths: list[Path], hashes: list[str], config_hash: str) -> tuple[Path, ...]:

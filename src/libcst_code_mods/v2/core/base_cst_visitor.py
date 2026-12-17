@@ -12,7 +12,7 @@ from libcst_code_mods.v2.config.roots_config import RootsConfig
 
 
 class BaseMetadataVisitor(cst.BatchableCSTVisitor):
-    METADATA_DEPENDENCIES: ClassVar[Collection[cst.metadata.ProviderT]] = (cst.metadata.PositionProvider,)
+    METADATA_DEPENDENCIES: ClassVar[Collection[cst.metadata.ProviderT]] = ()
 
 
 @attrs.define

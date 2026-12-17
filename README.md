@@ -62,6 +62,8 @@ note3((RULE_MAPPING binds rule to visitors and transformers)) --- B
 │           │       ├── config_cache
 │           │       ├── dependency
 │           │       ├── diagnostic
+│           │       ├── function_param
+│           │       ├── misc
 │           │       └── repo_file
 │           ├── config
 │           ├── core
