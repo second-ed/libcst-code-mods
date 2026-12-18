@@ -1,6 +1,7 @@
+import json
 from importlib.metadata import version
 from pathlib import Path
-from typing import Self
+from typing import Any, Self
 
 import attrs
 import duckdb
@@ -89,6 +90,15 @@ class DuckDbAdapter:
     def insert_repo_file(self, path: Path, content_hash: str) -> Self:
         self.conn.execute(SqlQuery.INSERT_REPO_FILE, {"path": str(path), "content_hash": content_hash})
         return self
+
+    def delete_context(self, path: Path, rule: str) -> None:
+        self.conn.execute(SqlQuery.DELETE_CONTEXT, {"path": str(path), "rule": rule})
+
+    def get_context(self, path: Path, rule: str) -> None:
+        self.conn.execute(SqlQuery.GET_CONTEXT, {"path": str(path), "rule": rule})
+
+    def insert_context(self, path: Path, rule: str, context: dict[str, Any]) -> None:
+        self.conn.execute(SqlQuery.INSERT_CONTEXT, {"path": str(path), "rule": rule, "context": json.dumps(context)})
 
     def get_changed_files(self, paths: list[Path], hashes: list[str], config_hash: str) -> tuple[Path, ...]:
         changed_files = self.conn.execute(

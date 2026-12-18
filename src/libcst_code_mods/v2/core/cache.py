@@ -20,11 +20,9 @@ class RefactoringCache:
     @classmethod
     def new(cls, config: RefactoringConfig, paths: list[Path], cache_path: Path | None = None) -> Self:
         cache_path = create_cache_dir_if_not_exists(cache_path)
-
-        config_sha256 = _json_sha256(config.to_dict())
-
         adapter = DuckDbAdapter.new(str(cache_path))
 
+        config_sha256 = _json_sha256(config.to_dict())
         changed_paths = adapter.get_changed_files(paths, [_path_sha256(path) for path in paths], config_sha256)
 
         return cls(

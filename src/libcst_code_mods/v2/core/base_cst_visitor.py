@@ -7,6 +7,7 @@ from typing import ClassVar, Self
 import attrs
 import libcst as cst
 
+from libcst_code_mods.rules._rule_mapping import RULE_NAME_MAPPING
 from libcst_code_mods.v2.adapters.duck_db_adapter import DuckDbAdapter
 from libcst_code_mods.v2.config.roots_config import RootsConfig
 
@@ -20,6 +21,7 @@ class BaseCstVisitor(BaseMetadataVisitor):
     adapter: DuckDbAdapter
     roots_config: RootsConfig
     path: Path
+    context: dict = attrs.field(factory=dict)
 
     @classmethod
     def new(cls, adapter: DuckDbAdapter, roots_config: RootsConfig) -> Self:
@@ -37,3 +39,8 @@ class BaseCstVisitor(BaseMetadataVisitor):
             cst.Module([]).code_for_node(node).strip(),
             instead,
         )
+
+    def leave_Module(self, original_node: cst.Module) -> None:  # noqa: N802
+        self.adapter.insert_context(self.path, RULE_NAME_MAPPING[self.__class__], self.context)
+        self.context = {}
+        return super().leave_Module(original_node)

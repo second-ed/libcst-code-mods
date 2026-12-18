@@ -64,42 +64,12 @@ class Table:
 
 
 TABLES = (
-    Table(name="config_cache", columns=(Column("key", "VARCHAR", primary_key=True), Column("value", "VARCHAR"))),
     Table(
-        name="diagnostic",
-        columns=(
-            Column("rule", "VARCHAR", primary_key=True, delete_key=True),
-            Column("path", "VARCHAR", primary_key=True, delete_key=True),
-            Column("start_line", "INTEGER", primary_key=True),
-            Column("start_col", "INTEGER", primary_key=True),
-            Column("end_line", "INTEGER", primary_key=True),
-            Column("end_col", "INTEGER", primary_key=True),
-            Column("code", "VARCHAR", primary_key=True),
-            Column("instead", "VARCHAR", nullable=True),
-        ),
-    ),
-    Table(
-        name="dependency",
-        columns=(
-            Column("source_path", "VARCHAR", primary_key=True),
-            Column("target_path", "VARCHAR", primary_key=True),
-            Column("dependency_type", "DEPENDENCY_TYPE", primary_key=True),
-        ),
-    ),
-    Table(
-        name="repo_file",
-        columns=(Column("path", "VARCHAR", primary_key=True, delete_key=True), Column("content_hash", "VARCHAR")),
-    ),
-    Table(
-        name="function_param",
+        name="context",
         columns=(
             Column("path", "VARCHAR", primary_key=True, delete_key=True),
-            Column("function_name", "VARCHAR", primary_key=True),
-            Column("name", "VARCHAR", primary_key=True),
-            Column("annotation", "VARCHAR", nullable=True),
-            Column("default_value", "VARCHAR", nullable=True),
-            Column("position", "INTEGER"),
-            Column("param_type", "PARAM_TYPE"),
+            Column("rule", "VARCHAR", primary_key=True),
+            Column("context", "JSON"),
         ),
     ),
 )

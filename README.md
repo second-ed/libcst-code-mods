@@ -60,9 +60,9 @@ note3((RULE_MAPPING binds rule to visitors and transformers)) --- B
 │           │   └── sql
 │           │       ├── _db_types
 │           │       ├── config_cache
+│           │       ├── context
 │           │       ├── dependency
 │           │       ├── diagnostic
-│           │       ├── function_param
 │           │       ├── misc
 │           │       └── repo_file
 │           ├── config
