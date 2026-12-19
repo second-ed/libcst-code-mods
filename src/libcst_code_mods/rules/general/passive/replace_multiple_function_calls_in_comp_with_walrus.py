@@ -82,7 +82,7 @@ LIST_COMP_MATCHER = m.ListComp(
 class ReplaceMultipleFunctionCallsInCompWithWalrusVisitor(BaseCstVisitor):
     def visit_ListComp(self, node: cst.ListComp) -> bool | None:  # noqa: N802
         if _extract_matching_calls(node) is not None:
-            self.context.paths.add(self.path)
+            self.insert_context()
         return super().visit_ListComp(node)
 
 

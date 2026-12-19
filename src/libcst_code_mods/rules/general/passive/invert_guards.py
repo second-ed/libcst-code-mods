@@ -267,7 +267,7 @@ GUARD_MATCHER = m.If(
 class InvertGuardsVisitor(BaseCstVisitor):
     def visit_If(self, node: cst.If) -> bool | None:  # noqa: N802
         if m.matches(node, GUARD_MATCHER):
-            self.context.paths.add(self.path)
+            self.insert_context()
         return super().visit_If(node)
 
 

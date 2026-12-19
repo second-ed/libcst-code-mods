@@ -24,7 +24,7 @@ class ReorderFunctionsVisitor(BaseCstVisitor):
 
     def leave_Module(self, original_node: cst.Module) -> None:  # noqa: N802
         if self.path in self.reorder_paths:
-            self.context.paths.add(self.path)
+            self.insert_context()
         return super().leave_Module(original_node)
 
 

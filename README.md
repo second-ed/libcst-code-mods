@@ -64,15 +64,7 @@ note3((RULE_MAPPING binds rule to visitors and transformers)) --- B
 │       │   │   └── passive
 │       │   └── testing
 │       │       └── passive
-│       └── v2
-│           ├── config
-│           ├── core
-│           ├── cst_builders
-│           ├── rules
-│           │   ├── general
-│           │   ├── pyspark
-│           │   └── testing
-│           └── visitors
+│       └── visitors
 ├── tests
 │   ├── adapters
 │   ├── cst_utils

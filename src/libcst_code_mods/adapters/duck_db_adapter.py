@@ -76,12 +76,22 @@ class DuckDbAdapter:
         self.conn.execute(SqlQuery.DELETE_DIAGNOSTIC, {"paths": paths, "rules": rules})
         return self
 
-    def insert_dependency(self, source_path: Path, target_path: Path, dependency_type: str = "import") -> Self:
+    def insert_dependency(self, importer: Path, imported: Path, dependency_type: str = "import") -> Self:
         self.conn.execute(
             SqlQuery.INSERT_DEPENDENCY,
-            {"source_path": str(source_path), "target_path": str(target_path), "dependency_type": dependency_type},
+            {"importer": str(importer), "imported": str(imported), "dependency_type": dependency_type},
         )
         return self
+
+    def delete_dependencies(self, importers: list[Path | str]) -> Self:
+        self.conn.execute(SqlQuery.DELETE_DEPENDENCY, {"importers": [str(path) for path in importers]})
+        return self
+
+    def get_reverse_dependents(self, imported: list[Path | str]) -> tuple[Path, ...]:
+        rows = self.conn.execute(
+            SqlQuery.GET_REVERSE_DEPENDENTS, {"imported": [str(path) for path in imported]}
+        ).fetchall()
+        return tuple(Path(row[0]) for row in rows)
 
     def insert_repo_file(self, path: Path, content_hash: str) -> Self:
         self.conn.execute(SqlQuery.INSERT_REPO_FILE, {"path": str(path), "content_hash": content_hash})

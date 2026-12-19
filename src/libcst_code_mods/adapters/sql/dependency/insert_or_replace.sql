@@ -1,3 +1,3 @@
 INSERT OR REPLACE INTO dependency
-(source_path, target_path, dependency_type)
-VALUES ($source_path, $target_path, $dependency_type)
+(importer, imported, dependency_type)
+VALUES ($importer, $imported, $dependency_type)

@@ -112,13 +112,12 @@ class AddGuardsFromTypehintsVisitor(BaseCstVisitor):
     def visit_FunctionDef(self, node: cst.FunctionDef) -> None:  # noqa: N802
         if node.name.value not in self.fn_names:
             return
-        param_types = self.context.data.setdefault("param_types", {})
+        param_types = self.context.setdefault("param_types", {})
         param_types[node.name.value] = {
             p.name.value: _extract_type_hint(p.annotation.annotation)
             for p in node.params.params
             if p.annotation is not None
         }
-        self.context.paths.add(self.path)
 
 
 def _extract_type_hint(annotation: cst.Annotation) -> str | None:

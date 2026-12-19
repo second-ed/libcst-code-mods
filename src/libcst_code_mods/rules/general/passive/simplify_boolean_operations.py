@@ -532,7 +532,7 @@ class SimplifyBooleanOperations(RefactoringRule):
 @attrs.define
 class SimplifyBooleanOperationsVisitor(BaseCstVisitor):
     def visit_BooleanOperation(self, node: cst.BooleanOperation) -> bool | None:  # noqa: N802
-        self.context.paths.add(self.path)
+        self.insert_context()
         return super().visit_BooleanOperation(node)
 
 

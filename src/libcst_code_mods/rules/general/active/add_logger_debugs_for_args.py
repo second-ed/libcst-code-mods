@@ -68,9 +68,8 @@ class AddLoggerDebugsForArgsVisitor(BaseCstVisitor):
     def visit_FunctionDef(self, node: cst.FunctionDef) -> None:  # noqa: N802
         if node.name.value not in self.fn_names:
             return
-        param_types = self.context.data.setdefault("param_names", {})
+        param_types = self.context.setdefault("param_names", {})
         param_types[node.name.value] = [p.name.value for p in node.params.params]
-        self.context.paths.add(self.path)
 
 
 @register_rule_transformer(AddLoggerDebugsForArgs)

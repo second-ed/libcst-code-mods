@@ -132,7 +132,7 @@ WITH_COLUMN_CALL = m.Call(func=WITH_COLUMN_ATTR)
 class ReplaceMultipleWithColumnRenamedCallsVisitor(BaseCstVisitor):
     def visit_Call(self, node: cst.Call) -> bool | None:  # noqa: N802
         if m.matches(node, WITH_COLUMN_CALL):
-            self.context.paths.add(self.path)
+            self.insert_context()
         return super().visit_Call(node)
 
 

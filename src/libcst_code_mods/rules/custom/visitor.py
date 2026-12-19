@@ -11,7 +11,6 @@ from libcst.metadata import PositionProvider
 
 from libcst_code_mods.adapters.duck_db_adapter import DuckDbAdapter
 from libcst_code_mods.core.base_cst_visitor import BaseCstVisitor
-from libcst_code_mods.core.cst_context import CstContext
 
 
 @attrs.define(slots=False)
@@ -25,16 +24,11 @@ class CustomDiagnosticVisitor(BaseCstVisitor):
     exclude: tuple[str, ...] = ()
     path_enabled: bool = attrs.field(default=False)
 
-    def __attrs_post_init__(self) -> None:
-        self.path_enabled = _path_is_enabled(
-            path=self.path, root=self.context.root, include=self.include, exclude=self.exclude
-        )
-
     @classmethod
     def new(  # noqa: PLR0913
         cls,
         path: str,
-        context: CstContext,
+        root: Path,
         adapter: DuckDbAdapter,
         rule: str,
         matcher: m.BaseMatcherNode,
@@ -43,13 +37,23 @@ class CustomDiagnosticVisitor(BaseCstVisitor):
         exclude: tuple[str, ...],
         matcher_name: str,
     ) -> Self:
-        instance = cls(
-            path, adapter, context, rule=rule, matcher=matcher, instead=instead, include=include, exclude=exclude
-        )
-        method_name = f"visit_{matcher_name}"
-        method = _make_visit_method(method_name)
-        setattr(instance, method_name, MethodType(method, instance))
-        return instance
+        instance = cls(path, adapter, {}, rule=rule, matcher=matcher, instead=instead, include=include, exclude=exclude)
+        return _configure_visitor(instance, path, root, include, exclude, matcher_name)
+
+
+def _configure_visitor(  # noqa: PLR0913
+    visitor: CustomDiagnosticVisitor,
+    path: str,
+    root: Path,
+    include: tuple[str, ...],
+    exclude: tuple[str, ...],
+    matcher_name: str,
+) -> CustomDiagnosticVisitor:
+    visitor.root = root
+    visitor.path_enabled = _path_is_enabled(path=path, root=root, include=include, exclude=exclude)
+    method_name = f"visit_{matcher_name}"
+    setattr(visitor, method_name, MethodType(_make_visit_method(method_name), visitor))
+    return visitor
 
 
 def _path_is_enabled(path: str, root: Path, include: tuple[str, ...], exclude: tuple[str, ...]) -> bool:

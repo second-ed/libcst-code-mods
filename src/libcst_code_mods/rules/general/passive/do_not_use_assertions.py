@@ -86,7 +86,7 @@ class DoNotUseAssertions(RefactoringRule):
 class DoNotUseAssertionsVisitor(BaseCstVisitor):
     def visit_Assert(self, node: cst.Assert) -> bool | None:  # noqa: N802
         if not in_test_file(self.path):
-            self.context.paths.add(self.path)
+            self.insert_context()
         return super().visit_Assert(node)
 
 

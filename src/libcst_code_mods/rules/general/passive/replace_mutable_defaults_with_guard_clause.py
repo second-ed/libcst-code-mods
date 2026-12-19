@@ -175,15 +175,13 @@ class ReplaceMutableDefaultsWithGuardClauseVisitor(BaseCstVisitor):
             _add_params(params, param_dict, fqn)
 
         if self.mutable_params or self.mutable_pos_only_params or self.mutable_kw_only_params:
-            self.context.paths.add(self.path)
-
             context_config = (
                 ("mutable_params", self.mutable_params),
                 ("mutable_pos_only_params", self.mutable_pos_only_params),
                 ("mutable_kw_only_params", self.mutable_kw_only_params),
             )
             for key, values in context_config:
-                self.context.data.setdefault(key, {}).update(values)
+                self.context.setdefault(key, {}).update(values)
 
 
 def _add_params(params: Sequence[cst.Param], param_dict: dict[str, dict[str, str]], fqn: str) -> None:

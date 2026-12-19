@@ -344,7 +344,7 @@ COMPREHENSION_STATEMENT_MATCHER = m.SimpleStatementLine(
 class ReplaceNestedListCompsWithLinearGenExpsVisitor(BaseCstVisitor):
     def visit_SimpleStatementLine(self, node: cst.SimpleStatementLine) -> None:  # noqa: N802
         if m.matches(node, COMPREHENSION_STATEMENT_MATCHER):
-            self.context.paths.add(self.path)
+            self.insert_context()
 
 
 @register_rule_transformer(ReplaceNestedListCompsWithLinearGenExps)

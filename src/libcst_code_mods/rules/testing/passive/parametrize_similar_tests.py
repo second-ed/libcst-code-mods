@@ -55,8 +55,7 @@ class ParametrizeSimilarTestsVisitor(BaseCstVisitor):
 
         for group in _similar_groups(candidates, MIN_SIMILAR_TESTS):
             replacement = _replacement(group)
-            self.context.data.setdefault("replacements", []).append(replacement)
-            self.context.paths.add(self.path)
+            self.context.setdefault("replacements", []).append(attrs.asdict(replacement))
 
         return super().visit_Module(node)
 
@@ -64,32 +63,44 @@ class ParametrizeSimilarTestsVisitor(BaseCstVisitor):
 @register_rule_transformer(ParametrizeSimilarTests)
 @attrs.define
 class ParametrizeSimilarTestsTransformer(BaseCstTransformer):
-    replacements: list[_Replacement]
+    replacements: list[_Replacement | dict]
 
     def leave_Module(self, _original_node: cst.Module, updated_node: cst.Module) -> cst.Module:  # noqa: N802
         if not self.replacements:
             return updated_node
 
-        replacement_by_name = {
-            source_name: replacement for replacement in self.replacements for source_name in replacement.source_names
-        }
-        body = []
-        changed = False
-        inserted: set[str] = set()
-        for statement in updated_node.body:
-            if not isinstance(statement, cst.FunctionDef) or statement.name.value not in replacement_by_name:
-                body.append(statement)
-                continue
-            replacement = replacement_by_name[statement.name.value]
-            if replacement.name not in inserted:
-                body.append(cst.parse_statement(replacement.code))
-                inserted.add(replacement.name)
-            changed = True
+        replacement_by_name = _replacement_by_name(self.replacements)
+        body, changed = _replace_functions(updated_node.body, replacement_by_name)
 
         if not changed:
             return updated_node
         body = _insert_pytest_import_if_missing(body)
         return updated_node.with_changes(body=body)
+
+
+def _replacement_by_name(replacements: list[_Replacement | dict]) -> dict[str, _Replacement]:
+    parsed = (
+        replacement if isinstance(replacement, _Replacement) else _Replacement(**replacement)
+        for replacement in replacements
+    )
+    return {source_name: replacement for replacement in parsed for source_name in replacement.source_names}
+
+
+def _replace_functions(body: tuple[cst.BaseStatement, ...], replacements: dict[str, _Replacement]) -> tuple[list, bool]:
+    updated_body = []
+    inserted: set[str] = set()
+    changed = False
+    for statement in body:
+        if (
+            replacement := replacements.get(statement.name.value) if isinstance(statement, cst.FunctionDef) else None
+        ) is None:
+            updated_body.append(statement)
+            continue
+        if replacement.name not in inserted:
+            updated_body.append(cst.parse_statement(replacement.code))
+            inserted.add(replacement.name)
+        changed = True
+    return updated_body, changed
 
 
 @attrs.frozen

@@ -20,6 +20,8 @@ class SqlQuery(StrEnum):
     GET_CONTEXT = (CURRENT_DIR / "sql/context/get.sql").read_text()
     INSERT_CONTEXT = (CURRENT_DIR / "sql/context/insert_or_replace.sql").read_text()
     CREATE_TABLE_DEPENDENCY = (CURRENT_DIR / "sql/dependency/create_table.sql").read_text()
+    DELETE_DEPENDENCY = (CURRENT_DIR / "sql/dependency/delete.sql").read_text()
+    GET_REVERSE_DEPENDENTS = (CURRENT_DIR / "sql/dependency/get_reverse_dependents.sql").read_text()
     INSERT_DEPENDENCY = (CURRENT_DIR / "sql/dependency/insert_or_replace.sql").read_text()
 
 

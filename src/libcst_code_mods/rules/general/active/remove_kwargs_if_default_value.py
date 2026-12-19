@@ -46,21 +46,20 @@ class RemoveKwargsIfDefaultValueVisitor(BaseCstVisitor):
 
     def visit_FunctionDef(self, node: cst.FunctionDef) -> None:  # noqa: N802
         if node.name.value in self.fn_names:
-            self.context.data.setdefault("default_params", {})[node.name.value] = {
-                p.name.value: p.default for p in node.params.params if p.default is not None
+            self.context.setdefault("default_params", {})[node.name.value] = {
+                p.name.value: normalise(p.default) for p in node.params.params if p.default is not None
             }
-            self.context.paths.add(self.path)
 
     def visit_Call(self, node: cst.Call) -> None:  # noqa: N802
         if node.func.value in self.fn_names:
-            self.context.paths.add(self.path)
+            self.insert_context()
 
 
 @register_rule_transformer(RemoveKwargsIfDefaultValue)
 @attrs.define
 class RemoveKwargsIfDefaultValueTransformer(BaseCstTransformer):
     fn_names: list[str]
-    default_params: dict[str, cst.BaseExpression]
+    default_params: dict[str, dict[str, str]]
 
     def leave_Call(self, original_node: cst.Call, updated_node: cst.Call) -> cst.Call:  # noqa: N802 ARG002
         if updated_node.func.value not in self.fn_names:
@@ -79,7 +78,7 @@ class RemoveKwargsIfDefaultValueTransformer(BaseCstTransformer):
                 new_args.append(arg)
                 continue
 
-            if normalise(default) != normalise(arg.value):
+            if default != normalise(arg.value):
                 new_args.append(arg)
 
         return updated_node.with_changes(args=new_args)

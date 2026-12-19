@@ -13,12 +13,11 @@ class RootsConfig:
 
     @classmethod
     def new(cls, root: Path) -> Self:
+        root = root.resolve()
         return cls(root=root, source_root=find_import_root(root))
 
 
 def find_import_root(path: Path) -> Path:
-    path = path.resolve()
-
     package_dir = path.parent if path.is_file() else path
 
     while (package_dir / "__init__.py").is_file():
