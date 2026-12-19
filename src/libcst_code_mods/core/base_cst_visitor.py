@@ -6,9 +6,9 @@ from typing import ClassVar, Self
 import attrs
 import libcst as cst
 
+from libcst_code_mods.adapters.duck_db_adapter import DuckDbAdapter
 from libcst_code_mods.core.cst_context import CstContext
 from libcst_code_mods.core.refactoring_rule import RefactoringRule
-from libcst_code_mods.v2.adapters.duck_db_adapter import DuckDbAdapter
 
 
 class BaseMetadataVisitor(cst.BatchableCSTVisitor):

@@ -76,13 +76,11 @@ TABLES = (
 
 
 for table in TABLES:
-    (REPO_ROOT / "src/libcst_code_mods/v2/adapters/sql" / table.name).mkdir(parents=True, exist_ok=True)
-    (REPO_ROOT / "src/libcst_code_mods/v2/adapters/sql" / table.name / "create_table.sql").write_text(
-        table.create_table()
-    )
-    (REPO_ROOT / "src/libcst_code_mods/v2/adapters/sql" / table.name / "insert_or_replace.sql").write_text(
+    (REPO_ROOT / "src/libcst_code_mods/adapters/sql" / table.name).mkdir(parents=True, exist_ok=True)
+    (REPO_ROOT / "src/libcst_code_mods/adapters/sql" / table.name / "create_table.sql").write_text(table.create_table())
+    (REPO_ROOT / "src/libcst_code_mods/adapters/sql" / table.name / "insert_or_replace.sql").write_text(
         table.insert_or_replace()
     )
-    (REPO_ROOT / "src/libcst_code_mods/v2/adapters/sql" / table.name / "get.sql").write_text(table.get())
+    (REPO_ROOT / "src/libcst_code_mods/adapters/sql" / table.name / "get.sql").write_text(table.get())
     if table.delete_keys:
-        (REPO_ROOT / "src/libcst_code_mods/v2/adapters/sql" / table.name / "delete.sql").write_text(table.delete())
+        (REPO_ROOT / "src/libcst_code_mods/adapters/sql" / table.name / "delete.sql").write_text(table.delete())

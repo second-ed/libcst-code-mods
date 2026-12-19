@@ -7,8 +7,8 @@ import polars as pl
 import pytest
 from hypothesis import given
 
+from libcst_code_mods.adapters.duck_db_adapter import DuckDbAdapter
 from libcst_code_mods.utils import black_format
-from libcst_code_mods.v2.adapters.duck_db_adapter import DuckDbAdapter
 
 
 @pytest.fixture

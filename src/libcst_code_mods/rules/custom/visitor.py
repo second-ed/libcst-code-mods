@@ -9,9 +9,9 @@ import libcst as cst
 import libcst.matchers as m
 from libcst.metadata import PositionProvider
 
+from libcst_code_mods.adapters.duck_db_adapter import DuckDbAdapter
 from libcst_code_mods.core.base_cst_visitor import BaseCstVisitor
 from libcst_code_mods.core.cst_context import CstContext
-from libcst_code_mods.v2.adapters.duck_db_adapter import DuckDbAdapter
 
 
 @attrs.define(slots=False)

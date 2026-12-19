@@ -29,7 +29,7 @@ def main(inp_root: Path | str, config: RefactoringConfig) -> int:
     cache = RefactoringCache.new(config, paths)
 
     if not cache.paths_to_process:
-        return _report_no_work(config, cache)
+        return _report_no_work(config, cache, root)
 
     refactoring_rules = [RULES[k].from_dict(v) for k, v in config.rules.items() if k in RULES]
 
@@ -61,11 +61,14 @@ def _print_diagnostics(diagnostics: list[dict]) -> None:
         print(json.dumps(diagnostics, indent=2))  # noqa: T201
 
 
-def _report_no_work(config: RefactoringConfig, cache: RefactoringCache) -> int:
-    if config.fix:
+def _report_no_work(config: RefactoringConfig, cache: RefactoringCache, root: Path) -> int:
+    paths = list(map(str, cache.all_paths))
+    rules = list(config.rules) + list(config.custom_rules)
+    diagnostics = cache.adapter.get_diagnostics(paths, rules, root)
+    _print_diagnostics(diagnostics)
+    if config.fix and not diagnostics:
         cache.update()
-    print("All passed")  # noqa: T201
-    return 0
+    return _report_result({}, diagnostics)
 
 
 def _report_result(refactored_code: dict[Path, str], diagnostics: list[dict]) -> int:

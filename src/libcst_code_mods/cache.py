@@ -5,21 +5,22 @@ from typing import Self
 
 import attrs
 
+from libcst_code_mods.adapters.duck_db_adapter import DuckDbAdapter
 from libcst_code_mods.config import RefactoringConfig
-from libcst_code_mods.v2.adapters.duck_db_adapter import DuckDbAdapter
 
 
 @attrs.define
 class RefactoringCache:
-    cache_path: Path
+    cache_path: Path | str
     adapter: DuckDbAdapter
     config_sha256: str
     paths_to_process: tuple[Path, ...]
     all_paths: list[Path]
 
     @classmethod
-    def new(cls, config: RefactoringConfig, paths: list[Path], cache_path: Path | None = None) -> Self:
+    def new(cls, config: RefactoringConfig, paths: list[Path], cache_path: Path | str | None = None) -> Self:
         cache_path = create_cache_dir_if_not_exists(cache_path)
+        paths = [path.resolve() for path in paths]
 
         config_sha256 = _json_sha256(config.to_dict())
 
@@ -55,10 +56,14 @@ def _json_sha256(value: dict) -> str:
     return _sha256(encoded_value)
 
 
-def create_cache_dir_if_not_exists(cache_path: Path | None) -> Path:
+def create_cache_dir_if_not_exists(cache_path: Path | str | None) -> Path | str:
+    if cache_path in (":memory:", Path(":memory:")):
+        return cache_path
+
     if cache_path is None:
         cache_path = Path.cwd() / ".libcst_code_mods_cache" / "cache"
 
+    cache_path = Path(cache_path)
     cache_path.parent.mkdir(parents=True, exist_ok=True)
     (cache_path.parent / ".gitignore").write_text("# Automatically created by libcst_code_mods.\n*\n")
     return cache_path

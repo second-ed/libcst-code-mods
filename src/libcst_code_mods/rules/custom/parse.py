@@ -3,9 +3,9 @@ from typing import Any
 
 import libcst.matchers as m
 
+from libcst_code_mods.adapters.duck_db_adapter import DuckDbAdapter
 from libcst_code_mods.core.cst_context import CstContext
 from libcst_code_mods.rules.custom.visitor import CustomDiagnosticVisitor
-from libcst_code_mods.v2.adapters.duck_db_adapter import DuckDbAdapter
 
 
 def parse_custom_rule_visitors(

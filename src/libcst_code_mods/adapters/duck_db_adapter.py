@@ -7,7 +7,7 @@ import attrs
 import duckdb
 import polars as pl
 
-from libcst_code_mods.v2.adapters.queries import SqlQuery, SqlType
+from libcst_code_mods.adapters.queries import SqlQuery, SqlType
 
 CACHE_VERSION = 1
 
@@ -23,14 +23,10 @@ class DuckDbAdapter:
     def query(self, query: str, parameters: object | None = None) -> pl.DataFrame:
         return self.conn.sql(query, params=parameters).pl()
 
-    def list_tables(self) -> pl.DataFrame:
-        return self.query("SHOW TABLES;")
-
     def create_tables(self) -> Self:
         for name, member in SqlQuery._member_map_.items():
-            if not name.startswith("CREATE_TABLE_"):
-                continue
-            self.conn.execute(member.value)
+            if name.startswith("CREATE_TABLE_"):
+                self.conn.execute(member.value)
         return self
 
     def create_types(self) -> Self:
@@ -44,7 +40,7 @@ class DuckDbAdapter:
             "cache_version": CACHE_VERSION,
             "refactoring-rules-config": config_hash,
         }
-        self.conn.executemany(SqlQuery.INSERT_CONFIG_CACHE, [{"key": k, "value": v} for k, v in config.items()])
+        self.conn.executemany(SqlQuery.INSERT_CONFIG_CACHE, [{"key": k, "value": str(v)} for k, v in config.items()])
         return self
 
     def insert_diagnostic(  # noqa: PLR0913
@@ -91,18 +87,23 @@ class DuckDbAdapter:
         self.conn.execute(SqlQuery.INSERT_REPO_FILE, {"path": str(path), "content_hash": content_hash})
         return self
 
-    def delete_context(self, path: Path, rule: str) -> None:
+    def delete_context(self, path: Path, rule: str) -> Self:
         self.conn.execute(SqlQuery.DELETE_CONTEXT, {"path": str(path), "rule": rule})
+        return self
 
-    def get_context(self, path: Path, rule: str) -> None:
-        self.conn.execute(SqlQuery.GET_CONTEXT, {"path": str(path), "rule": rule})
+    def get_context(self, path: Path, rule: str) -> dict[str, Any] | None:
+        if not (rows := self.query(SqlQuery.GET_CONTEXT, {"path": str(path), "rule": rule}).to_dicts()):
+            return None
+        context = rows[0]["context"]
+        return json.loads(context) if isinstance(context, str) else context
 
-    def insert_context(self, path: Path, rule: str, context: dict[str, Any]) -> None:
+    def insert_context(self, path: Path, rule: str, context: dict[str, Any]) -> Self:
         self.conn.execute(SqlQuery.INSERT_CONTEXT, {"path": str(path), "rule": rule, "context": json.dumps(context)})
+        return self
 
     def get_changed_files(self, paths: list[Path], hashes: list[str], config_hash: str) -> tuple[Path, ...]:
-        changed_files = self.conn.execute(
+        rows = self.conn.execute(
             SqlQuery.GET_CHANGED_FILES,
             {"paths": [str(path) for path in paths], "content_hashes": hashes, "config_hash": config_hash},
         ).fetchall()
-        return tuple(Path(f[0]) for f in changed_files)
+        return tuple(Path(row[0]) for row in rows)

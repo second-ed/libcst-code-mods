@@ -2,7 +2,7 @@ from pathlib import Path
 
 from libcst_code_mods.constants import REPO_ROOT
 
-adapters_root = REPO_ROOT / "src/libcst_code_mods/v2/adapters"
+adapters_root = REPO_ROOT / "src/libcst_code_mods/adapters"
 files = sorted((adapters_root / "sql").rglob("**/*.sql"))
 
 

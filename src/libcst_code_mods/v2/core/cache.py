@@ -15,12 +15,13 @@ class RefactoringCache:
     adapter: DuckDbAdapter
     config_sha256: str
     changed_paths: tuple[Path, ...]
-    all_paths: list[Path]
+    repo_paths: list[Path]
 
     @classmethod
     def new(cls, config: RefactoringConfig, paths: list[Path], cache_path: Path | None = None) -> Self:
         cache_path = create_cache_dir_if_not_exists(cache_path)
         adapter = DuckDbAdapter.new(str(cache_path))
+        paths = [p.resolve() for p in paths]
 
         config_sha256 = _json_sha256(config.to_dict())
         changed_paths = adapter.get_changed_files(paths, [_path_sha256(path) for path in paths], config_sha256)
@@ -30,13 +31,13 @@ class RefactoringCache:
             adapter=adapter,
             config_sha256=config_sha256,
             changed_paths=changed_paths,
-            all_paths=paths.copy(),
+            repo_paths=paths.copy(),
         )
 
     def update(self) -> None:
         self.adapter.insert_config_cache(self.config_sha256)
 
-        for path in self.all_paths:
+        for path in self.repo_paths:
             self.adapter.insert_repo_file(path, _path_sha256(path))
 
 
