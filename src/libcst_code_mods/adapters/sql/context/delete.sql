@@ -1,3 +1,3 @@
 DELETE FROM context
-WHERE path = $path
-  AND rule = $rule
+WHERE path IN $paths
+  AND rule IN $rules

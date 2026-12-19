@@ -45,3 +45,4 @@ def test_custom_diagnostic_visitor(case_name, custom_rules, expected_diagnostics
     assert (
         adapter.get_diagnostics(list(map(str, before_paths)), list(custom_rules), usecase_root) == expected_diagnostics
     )
+    assert adapter.get_context(list(map(str, before_paths)), list(custom_rules)) == []

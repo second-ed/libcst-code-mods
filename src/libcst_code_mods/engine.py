@@ -13,7 +13,12 @@ from libcst_code_mods.constants import METADATA_DEPS
 from libcst_code_mods.core.cst_context import CstContext
 from libcst_code_mods.core.cst_rule import CstRule
 from libcst_code_mods.core.refactoring_rule import RefactoringRule
-from libcst_code_mods.rules._rule_mapping import RULE_MAPPING, RuleMapping, make_rule_mapping_immutable
+from libcst_code_mods.rules._rule_mapping import (
+    RULE_MAPPING,
+    RULE_NAME_MAPPING,
+    RuleMapping,
+    make_rule_mapping_immutable,
+)
 from libcst_code_mods.rules.custom.parse import parse_custom_rule_visitors
 from libcst_code_mods.utils import black_format
 
@@ -33,6 +38,8 @@ def multi_file_refactor(  # noqa: PLR0913
     custom_rules = custom_rules if custom_rules is not None else {}
 
     manager = _get_manager(str(root), paths)
+    rule_names = [RULE_NAME_MAPPING[type(r)] for r in refactoring_rules]
+    adapter.delete_context(list(paths), rule_names)
 
     immutable_rule_mapping: MappingProxyType[type[RefactoringRule], CstRule] = make_rule_mapping_immutable(rule_mapping)
     contexts: dict[type[RefactoringRule], CstContext] = {

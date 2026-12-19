@@ -37,7 +37,6 @@ class AssertAgainstFullObjectVisitor(BaseCstVisitor):
     def _report(self, statements: tuple[cst.BaseStatement | cst.BaseSmallStatement, ...]) -> None:
         first_position = self.get_metadata(PositionProvider, statements[0].body[0])
         last_position = self.get_metadata(PositionProvider, statements[-1].body[0])
-        self.context.paths.add(self.path)
         self.adapter.insert_diagnostic(
             RULE_NAME_MAPPING[self.__class__],
             self.path,

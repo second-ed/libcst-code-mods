@@ -1,7 +1,7 @@
 import json
 from importlib.metadata import version
 from pathlib import Path
-from typing import Any, Self
+from typing import Self
 
 import attrs
 import duckdb
@@ -87,17 +87,18 @@ class DuckDbAdapter:
         self.conn.execute(SqlQuery.INSERT_REPO_FILE, {"path": str(path), "content_hash": content_hash})
         return self
 
-    def delete_context(self, path: Path, rule: str) -> Self:
-        self.conn.execute(SqlQuery.DELETE_CONTEXT, {"path": str(path), "rule": rule})
+    def delete_context(self, paths: list[Path | str], rules: list[str]) -> Self:
+        self.conn.execute(SqlQuery.DELETE_CONTEXT, {"paths": [str(path) for path in paths], "rules": rules})
         return self
 
-    def get_context(self, path: Path, rule: str) -> dict[str, Any] | None:
-        if not (rows := self.query(SqlQuery.GET_CONTEXT, {"path": str(path), "rule": rule}).to_dicts()):
-            return None
-        context = rows[0]["context"]
-        return json.loads(context) if isinstance(context, str) else context
+    def get_context(self, paths: list[Path | str], rules: list[str]) -> list[dict[str, object]]:
+        contexts = self.query(SqlQuery.GET_CONTEXT, {"paths": [str(path) for path in paths], "rules": rules}).to_dicts()
+        for context in contexts:
+            if isinstance(context["context"], str):
+                context["context"] = json.loads(context["context"])
+        return contexts
 
-    def insert_context(self, path: Path, rule: str, context: dict[str, Any]) -> Self:
+    def insert_context(self, path: Path | str, rule: str, context: object) -> Self:
         self.conn.execute(SqlQuery.INSERT_CONTEXT, {"path": str(path), "rule": rule, "context": json.dumps(context)})
         return self
 

@@ -23,7 +23,6 @@ class BaseCstVisitor(BaseMetadataVisitor):
 
     def add_diagnostic(self, node: cst.CSTNode, rule: str, instead: str | None = None) -> None:
         code_range: cst.metadata.CodeRange = self.get_metadata(cst.metadata.PositionProvider, node)
-        self.context.paths.add(self.path)
         self.adapter.insert_diagnostic(
             rule,
             self.path,
