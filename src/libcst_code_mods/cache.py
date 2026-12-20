@@ -32,7 +32,7 @@ class RefactoringCache:
             cache_path=cache_path,
             adapter=adapter,
             config_sha256=config_sha256,
-            paths_to_process=paths_to_process,
+            paths_to_process=(*paths_to_process, *adapter.get_reverse_dependents(paths_to_process)),
             all_paths=paths.copy(),
         )
 

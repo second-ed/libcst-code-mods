@@ -48,4 +48,5 @@ rules:
   do_not_use_magic_mock: {}
   no_asserts_in_loop: {}
   simplify_boolean_operations: {}
+  functions_should_be_private: {}
 black_format: false

@@ -1,4 +1,5 @@
 import json
+from collections.abc import Sequence
 from importlib.metadata import version
 from pathlib import Path
 from typing import Self
@@ -69,10 +70,10 @@ class DuckDbAdapter:
         )
         return self
 
-    def get_diagnostics(self, paths: list[str], rules: list[str], root: Path | str) -> list[dict[str, object]]:
+    def get_diagnostics(self, paths: Sequence[str], rules: Sequence[str], root: Path | str) -> list[dict[str, object]]:
         return self.query(SqlQuery.GET_DIAGNOSTIC, {"paths": paths, "rules": rules, "root": str(root)}).to_dicts()
 
-    def delete_diagnostics(self, paths: list[str], rules: list[str]) -> Self:
+    def delete_diagnostics(self, paths: Sequence[str], rules: Sequence[str]) -> Self:
         self.conn.execute(SqlQuery.DELETE_DIAGNOSTIC, {"paths": paths, "rules": rules})
         return self
 
@@ -83,11 +84,11 @@ class DuckDbAdapter:
         )
         return self
 
-    def delete_dependencies(self, importers: list[Path | str]) -> Self:
+    def delete_dependencies(self, importers: Sequence[Path | str]) -> Self:
         self.conn.execute(SqlQuery.DELETE_DEPENDENCY, {"importers": [str(path) for path in importers]})
         return self
 
-    def get_reverse_dependents(self, imported: list[Path | str]) -> tuple[Path, ...]:
+    def get_reverse_dependents(self, imported: Sequence[Path | str]) -> tuple[Path, ...]:
         rows = self.conn.execute(
             SqlQuery.GET_REVERSE_DEPENDENTS, {"imported": [str(path) for path in imported]}
         ).fetchall()
@@ -97,11 +98,11 @@ class DuckDbAdapter:
         self.conn.execute(SqlQuery.INSERT_REPO_FILE, {"path": str(path), "content_hash": content_hash})
         return self
 
-    def delete_context(self, paths: list[Path | str], rules: list[str]) -> Self:
+    def delete_context(self, paths: Sequence[Path | str], rules: Sequence[str]) -> Self:
         self.conn.execute(SqlQuery.DELETE_CONTEXT, {"paths": [str(path) for path in paths], "rules": rules})
         return self
 
-    def get_context(self, paths: list[Path | str], rules: list[str]) -> list[dict[str, object]]:
+    def get_context(self, paths: Sequence[Path | str], rules: Sequence[str]) -> list[dict[str, object]]:
         contexts = self.query(SqlQuery.GET_CONTEXT, {"paths": [str(path) for path in paths], "rules": rules}).to_dicts()
         for context in contexts:
             if isinstance(context["context"], str):
@@ -112,7 +113,7 @@ class DuckDbAdapter:
         self.conn.execute(SqlQuery.INSERT_CONTEXT, {"path": str(path), "rule": rule, "context": json.dumps(context)})
         return self
 
-    def get_changed_files(self, paths: list[Path], hashes: list[str], config_hash: str) -> tuple[Path, ...]:
+    def get_changed_files(self, paths: Sequence[Path], hashes: Sequence[str], config_hash: str) -> tuple[Path, ...]:
         rows = self.conn.execute(
             SqlQuery.GET_CHANGED_FILES,
             {"paths": [str(path) for path in paths], "content_hashes": hashes, "config_hash": config_hash},
