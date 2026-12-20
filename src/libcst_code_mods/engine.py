@@ -43,7 +43,7 @@ def multi_file_refactor(  # noqa: PLR0913
     rule_names = [RULE_NAME_MAPPING[type(r)] for r in refactoring_rules]
     adapter.delete_context(list(paths), rule_names)
     adapter.delete_dependencies(list(paths))
-    dependency_visitor = DependencyVisitor(adapter, RootsConfig.new(Path(root)))
+    dependency_visitor = DependencyVisitor.new(adapter, roots_config=RootsConfig.new(Path(root)))
 
     immutable_rule_mapping: MappingProxyType[type[RefactoringRule], CstRule] = make_rule_mapping_immutable(rule_mapping)
     native_visitors = [
@@ -141,15 +141,11 @@ def _collect_context(  # noqa: PLR0913
     dependency_visitor: DependencyVisitor,
 ) -> None:
     wrapper = manager.get_metadata_wrapper_for_path(path)
-    _visit_dependencies(wrapper, dependency_visitor, Path(path))
     visitors = _prepare_visitors(native_visitors, custom_rules, path, root, adapter)
+    dependency_visitor.set_file(Path(path), root, "")
+    visitors.append(dependency_visitor)
     wrapper.visit_batched(visitors)
     _finish_visitors(native_visitors)
-
-
-def _visit_dependencies(wrapper: cst.MetadataWrapper, visitor: DependencyVisitor, path: Path) -> None:
-    visitor.set_file(path)
-    wrapper.visit(visitor)
 
 
 def _prepare_visitors(

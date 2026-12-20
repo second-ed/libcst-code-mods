@@ -12,7 +12,7 @@ from libcst_code_mods.core.refactoring_rule import RefactoringRule
 
 
 class BaseMetadataVisitor(cst.BatchableCSTVisitor):
-    METADATA_DEPENDENCIES: ClassVar[Collection[cst.metadata.ProviderT]] = (cst.metadata.PositionProvider,)
+    METADATA_DEPENDENCIES: ClassVar[Collection[cst.metadata.ProviderT]] = ()
 
 
 @attrs.define
