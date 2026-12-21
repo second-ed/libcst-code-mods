@@ -41,7 +41,7 @@ dev = [
 
 [tool.uv]
 exclude-newer = "1 week"
-exclude-newer-package = { repo-mapper-rs = false }
+exclude-newer-package = { repo-mapper-rs = false, libcst = "2 days" }
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

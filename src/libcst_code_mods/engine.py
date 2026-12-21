@@ -40,10 +40,8 @@ def multi_file_refactor(  # noqa: PLR0913
     custom_rules = custom_rules if custom_rules is not None else {}
 
     manager = _get_manager(str(root), paths)
-    rule_names = [RULE_NAME_MAPPING[type(r)] for r in refactoring_rules]
-    adapter.delete_context(list(paths), rule_names)
+    adapter.delete_context(list(paths), [RULE_NAME_MAPPING[type(r)] for r in refactoring_rules])
     adapter.delete_dependencies(list(paths))
-    dependency_visitor = DependencyVisitor.new(adapter, roots_config=RootsConfig.new(Path(root)))
 
     immutable_rule_mapping: MappingProxyType[type[RefactoringRule], CstRule] = make_rule_mapping_immutable(rule_mapping)
     native_visitors = [
@@ -60,7 +58,7 @@ def multi_file_refactor(  # noqa: PLR0913
             root=Path(root).resolve(),
             path=str(path),
             adapter=adapter,
-            dependency_visitor=dependency_visitor,
+            dependency_visitor=DependencyVisitor.new(adapter, roots_config=RootsConfig.new(Path(root))),
         )
 
     finalised_diagnostics: list[dict[str, object]] = []
