@@ -7,7 +7,6 @@ from libcst.metadata import FullyQualifiedNameProvider, QualifiedNameSource
 
 from libcst_code_mods.core.base_cst_transformer import BaseCstTransformer
 from libcst_code_mods.core.base_cst_visitor import BaseCstVisitor
-from libcst_code_mods.core.cst_context import CstContext
 from libcst_code_mods.core.refactoring_rule import RefactoringRule
 from libcst_code_mods.rules._rule_mapping import register_rule, register_rule_transformer, register_rule_visitor
 
@@ -61,8 +60,7 @@ class FunctionShouldBePrivateVisitor(BaseCstVisitor):
                 if qualified_name.source is not QualifiedNameSource.LOCAL:
                     continue
 
-                self.context.paths.add(self.path)
-                self.context.data.setdefault("function_definitions", {})[_canonical_name(qualified_name.name)] = (
+                self.context.setdefault("function_definitions", {})[_canonical_name(qualified_name.name)] = (
                     node.name.value
                 )
 
@@ -76,22 +74,22 @@ class FunctionShouldBePrivateVisitor(BaseCstVisitor):
         for qualified_name in self.get_metadata(FullyQualifiedNameProvider, node.func, set()):
             name = _canonical_name(qualified_name.name)
             if qualified_name.source is QualifiedNameSource.IMPORT:
-                self.context.data.setdefault("imported_calls", set()).add(name)
+                self.context.setdefault("imported_calls", []).append(name)
             elif qualified_name.source is QualifiedNameSource.LOCAL:
-                self.context.data.setdefault("local_calls", set()).add(name)
+                self.context.setdefault("local_calls", []).append(name)
 
         return True
 
     @classmethod
-    def finalize_context(cls, _rule: RefactoringRule, context: CstContext) -> list:
-        definitions = context.data.get("function_definitions", {})
-        local_calls = context.data.get("local_calls", set())
-        imported_calls = context.data.get("imported_calls", set())
-        context.data["private_function_names"] = frozenset(
+    def finalize_context(cls, _rule: RefactoringRule, context: dict) -> list:
+        definitions = context.get("function_definitions", {})
+        local_calls = set(context.get("local_calls", []))
+        imported_calls = set(context.get("imported_calls", []))
+        context["private_function_names"] = [
             name
             for name, function_name in definitions.items()
             if not function_name.startswith("_") and name in local_calls and name not in imported_calls
-        )
+        ]
         return []
 
 

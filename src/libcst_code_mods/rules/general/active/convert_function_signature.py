@@ -54,8 +54,7 @@ class ConvertFunctionSignatureVisitor(BaseCstVisitor):
             return
 
         positional_map: dict[int, str] = {i: param.name.value for i, param in enumerate(node.params.params)}
-        self.context.data["positional_map"] = positional_map
-        self.context.paths.add(self.path)
+        self.context["positional_map"] = positional_map
 
     def visit_Call(self, node: cst.Call) -> bool | None:  # noqa: N802
 
@@ -64,7 +63,7 @@ class ConvertFunctionSignatureVisitor(BaseCstVisitor):
             m.Call(func=m.OneOf(m.Name(self.fn_name), m.Attribute(value=m.DoNotCare(), attr=m.Name(self.fn_name)))),
         ):
             return None
-        self.context.paths.add(self.path)
+        self.insert_context()
         return super().visit_Call(node)
 
 
@@ -75,6 +74,9 @@ class ConvertFunctionSignatureTransformer(BaseCstTransformer):
     new_name: str
     positional_map: dict[int, str]
     param_map: dict[str, str]
+
+    def __attrs_post_init__(self) -> None:
+        self.positional_map = {int(index): name for index, name in self.positional_map.items()}
 
     def leave_Call(self, original_node: cst.Call, updated_node: cst.Call) -> cst.Call:  # noqa: N802
         if not m.matches(

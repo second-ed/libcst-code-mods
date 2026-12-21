@@ -13,13 +13,13 @@ PARENT = Path(__file__).parent
 @pytest.mark.parametrize(
     ("case_name", "transformers", "expected_diagnostics"), [pytest.param("case_1", [DoNotUseAssertions()], [])]
 )
-def test_do_not_use_assertions(case_name, transformers, expected_diagnostics) -> None:
+def test_do_not_use_assertions(case_name, transformers, expected_diagnostics, adapter) -> None:
     usecase_root = f"{PARENT}/cases/{case_name}"
     before_paths = list(Path(f"{usecase_root}/before").rglob("**/*.py"))
     after_paths = list(Path(f"{usecase_root}/after").rglob("**/*.py"))
 
     refactored_code, _diagnostics = multi_file_refactor(
-        usecase_root, before_paths, transformers, RULE_MAPPING, format_code=True
+        usecase_root, before_paths, transformers, RULE_MAPPING, format_code=True, adapter=adapter
     )
     assert refactored_code
     assert (

@@ -10,7 +10,6 @@ import libcst.matchers as m
 from libcst.metadata import CodeRange, PositionProvider
 
 from libcst_code_mods.core.base_cst_visitor import BaseCstVisitor
-from libcst_code_mods.core.cst_context import CstContext
 from libcst_code_mods.core.diagnostics import AggregatedDiagnostic, Diagnostic
 from libcst_code_mods.core.refactoring_rule import RefactoringRule
 from libcst_code_mods.rules._cst_utils import has_docstring
@@ -70,27 +69,30 @@ class IdentifyDuplicatedCodeVisitor(BaseCstVisitor):
                 if not extraction_status:
                     continue
 
-                (
-                    self.context.data.setdefault("duplicated_code_blocks", {})
-                    .setdefault((fingerprint, block_size), [])
-                    .append(
-                        _Candidate(
-                            path=Path(self.path).relative_to(self.context.root),
-                            code_range=_code_range(self, block),
-                            block=block,
-                        )
-                    )
+                code_range = _code_range(self, block)
+                self.context.setdefault("duplicated_code_blocks", []).append(
+                    {
+                        "fingerprint": fingerprint,
+                        "block_size": block_size,
+                        "path": str(Path(self.path).relative_to(self.root)),
+                        "start_line": code_range.start.line,
+                        "start_column": code_range.start.column,
+                        "end_line": code_range.end.line,
+                        "end_column": code_range.end.column,
+                        "code": cst.Module(body=list(block)).code,
+                    }
                 )
-                self.context.paths.add(self.path)
 
     @classmethod
-    def finalize_context(cls, rule: RefactoringRule, context: CstContext) -> list[AggregatedDiagnostic]:
+    def finalize_context(cls, rule: RefactoringRule, context: dict) -> list[AggregatedDiagnostic]:
         if not isinstance(rule, IdentifyDuplicatedCode):
             raise TypeError(
                 f"IdentifyDuplicatedCodeVisitor requires an IdentifyDuplicatedCode rule object. Got: {rule = }"
             )
 
-        groups: dict[tuple[str, int], list[_Candidate]] = context.data.get("duplicated_code_blocks", {})
+        groups: dict[tuple[str, int], list[dict[str, object]]] = {}
+        for entry in context.get("duplicated_code_blocks", []):
+            groups.setdefault((entry["fingerprint"], entry["block_size"]), []).append(entry)
 
         agg_diagnostics = []
 
@@ -99,13 +101,27 @@ class IdentifyDuplicatedCodeVisitor(BaseCstVisitor):
                 continue
 
             diagnostics = tuple(
-                Diagnostic(
-                    rule="identify_duplicated_code",
-                    path=entry.path,
-                    code_range=entry.code_range,
-                    code=cst.Module(body=list(entry.block)).code,
+                sorted(
+                    (
+                        Diagnostic(
+                            rule="identify_duplicated_code",
+                            path=Path(entry["path"]),
+                            code_range=CodeRange(
+                                start=cst.metadata.CodePosition(entry["start_line"], entry["start_column"]),
+                                end=cst.metadata.CodePosition(entry["end_line"], entry["end_column"]),
+                            ),
+                            code=entry["code"],
+                        )
+                        for entry in entries
+                    ),
+                    key=lambda diagnostic: (
+                        diagnostic.path.as_posix(),
+                        diagnostic.code_range.start.line,
+                        diagnostic.code_range.start.column,
+                        diagnostic.code_range.end.line,
+                        diagnostic.code_range.end.column,
+                    ),
                 )
-                for entry in entries
             )
 
             agg_diagnostics.append(
@@ -122,8 +138,8 @@ class IdentifyDuplicatedCodeVisitor(BaseCstVisitor):
         agg_diagnostics.sort(
             key=lambda diagnostic: (-len(diagnostic.diagnostics), -diagnostic.block_size, diagnostic.fingerprint)
         )
-        if top_n := context.data.get("top_n"):
-            agg_diagnostics = agg_diagnostics[:top_n]
+        if rule.top_n:
+            agg_diagnostics = agg_diagnostics[: rule.top_n]
         return agg_diagnostics
 
 

@@ -5,7 +5,6 @@ from pathlib import Path
 
 from libcst_code_mods.cache import RefactoringCache
 from libcst_code_mods.config import RefactoringConfig
-from libcst_code_mods.core.diagnostics import Diagnostic
 from libcst_code_mods.engine import multi_file_refactor
 from libcst_code_mods.rules import RULES
 
@@ -30,17 +29,26 @@ def main(inp_root: Path | str, config: RefactoringConfig) -> int:
     cache = RefactoringCache.new(config, paths)
 
     if not cache.paths_to_process:
-        return _report_no_work(config, cache)
+        return _report_no_work(config, cache, root)
 
     refactoring_rules = [RULES[k].from_dict(v) for k, v in config.rules.items() if k in RULES]
-    refactored_code, diagnostics = multi_file_refactor(
+
+    str_paths = list(map(str, cache.paths_to_process))
+    str_rules = list(config.rules) + list(config.custom_rules)
+    cache.adapter.delete_diagnostics(str_paths, str_rules)
+
+    refactored_code, finalised_diagnostics = multi_file_refactor(
         root,
         cache.paths_to_process,
         refactoring_rules=refactoring_rules,
         custom_rules=config.custom_rules,
         fix=config.fix,
         format_code=config.black_format,
+        adapter=cache.adapter,
     )
+
+    diagnostics = cache.adapter.get_diagnostics(list(map(str, paths)), str_rules, root)
+    diagnostics.extend(finalised_diagnostics)
 
     _print_diagnostics(diagnostics)
     _write_refactored_code(refactored_code)
@@ -48,19 +56,22 @@ def main(inp_root: Path | str, config: RefactoringConfig) -> int:
     return _report_result(refactored_code, diagnostics)
 
 
-def _print_diagnostics(diagnostics: list[Diagnostic]) -> None:
+def _print_diagnostics(diagnostics: list[dict]) -> None:
     if diagnostics:
-        print(json.dumps([diag.to_dict() for diag in diagnostics], indent=2))  # noqa: T201
+        print(json.dumps(diagnostics, indent=2))  # noqa: T201
 
 
-def _report_no_work(config: RefactoringConfig, cache: RefactoringCache) -> int:
-    if config.fix:
+def _report_no_work(config: RefactoringConfig, cache: RefactoringCache, root: Path) -> int:
+    paths = list(map(str, cache.all_paths))
+    rules = list(config.rules) + list(config.custom_rules)
+    diagnostics = cache.adapter.get_diagnostics(paths, rules, root)
+    _print_diagnostics(diagnostics)
+    if config.fix and not diagnostics:
         cache.update()
-    print("All passed")  # noqa: T201
-    return 0
+    return _report_result({}, diagnostics)
 
 
-def _report_result(refactored_code: dict[Path, str], diagnostics: list[Diagnostic]) -> int:
+def _report_result(refactored_code: dict[Path, str], diagnostics: list[dict]) -> int:
     n_changes = len(refactored_code)
     n_diagnostics = len(diagnostics)
 
@@ -85,7 +96,7 @@ def _resolve_root_path(inp_root: Path | str) -> tuple[Path, list[Path]]:
     return root, paths
 
 
-def _update_cache(cache: RefactoringCache, config: RefactoringConfig, diagnostics: list[Diagnostic]) -> None:
+def _update_cache(cache: RefactoringCache, config: RefactoringConfig, diagnostics: list[dict]) -> None:
     if config.fix and not diagnostics:
         cache.update()
 

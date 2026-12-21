@@ -214,7 +214,7 @@ COMPREHENSION_MATCHER = m.OneOf(m.GeneratorExp(), m.ListComp(), m.SetComp(), m.D
 class AssignmentThenGuardToWalrusVisitor(BaseCstVisitor):
     def visit_IndentedBlock(self, node: cst.IndentedBlock) -> bool | None:  # noqa: N802
         if _find_assignment_and_guard_groups(node):
-            self.context.paths.add(self.path)
+            self.insert_context()
         return super().visit_IndentedBlock(node)
 
 

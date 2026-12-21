@@ -47,7 +47,7 @@ repos:
           - --allowed-exts
           - py,md,yaml,toml,lock
           - --ignore-dirs
-          - .venv,target,.git,mock_data,.pytest_cache,cases
+          - .venv,target,.git,mock_data,.pytest_cache,cases,.uv-cache
           - --dirs-only
       - id: pytest
         name: pytest

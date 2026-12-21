@@ -76,8 +76,7 @@ class ReorderParamsVisitor(BaseCstVisitor):
                 raise ValueError(
                     f"new_order does not have all of the parameters to be able to reorder {self.new_order = } {param_order = }"
                 )
-            self.context.data["index_map"] = list(map(param_order.index, self.new_order))
-            self.context.paths.add(self.path)
+            self.context["index_map"] = list(map(param_order.index, self.new_order))
 
 
 @register_rule_transformer(ReorderParams)

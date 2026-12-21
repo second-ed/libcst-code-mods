@@ -94,7 +94,7 @@ ASSIGNMENT_MATCHER = m.SimpleStatementLine(
 class ReplaceSingleUseListCompWithGeneratorVisitor(BaseCstVisitor):
     def visit_FunctionDef(self, node: cst.FunctionDef) -> bool | None:  # noqa: N802
         if m.findall(node.body, ASSIGNMENT_MATCHER):
-            self.context.paths.add(self.path)
+            self.insert_context()
         return super().visit_FunctionDef(node)
 
 

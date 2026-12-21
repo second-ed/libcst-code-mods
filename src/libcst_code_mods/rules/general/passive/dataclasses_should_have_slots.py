@@ -41,7 +41,7 @@ class DataclassesShouldHaveSlots(RefactoringRule):
 class DataclassesShouldHaveSlotsVisitor(BaseCstVisitor):
     def visit_ClassDef(self, node: cst.ClassDef) -> None:  # noqa: N802
         if any(m.matches(decorator, SLOTS_DECORATOR) for decorator in node.decorators):
-            self.context.paths.add(self.path)
+            self.insert_context()
 
 
 @register_rule_transformer(DataclassesShouldHaveSlots)

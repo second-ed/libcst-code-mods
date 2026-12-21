@@ -4,9 +4,16 @@ from pathlib import Path
 
 import hypothesis.strategies as st
 import polars as pl
+import pytest
 from hypothesis import given
 
+from libcst_code_mods.adapters.duck_db_adapter import DuckDbAdapter
 from libcst_code_mods.utils import black_format
+
+
+@pytest.fixture
+def adapter() -> DuckDbAdapter:
+    return DuckDbAdapter.new()
 
 
 def code_map_to_rows(code_map: dict[Path, str], code_col_name: str) -> list[dict[str, str]]:

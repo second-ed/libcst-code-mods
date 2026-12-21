@@ -48,12 +48,11 @@ class AddKwargsVisitor(BaseCstVisitor):
         if node.name.value in self.fn_names:
             param_names = [p.name.value for p in node.params.params]
 
-            self.context.data.setdefault("param_names", {})[node.name.value] = param_names
-            self.context.paths.add(self.path)
+            self.context.setdefault("param_names", {})[node.name.value] = param_names
 
     def visit_Call(self, node: cst.Call) -> bool | None:  # noqa: N802
         if node.func.value in self.fn_names:
-            self.context.paths.add(self.path)
+            self.insert_context()
         return super().visit_Call(node)
 
 

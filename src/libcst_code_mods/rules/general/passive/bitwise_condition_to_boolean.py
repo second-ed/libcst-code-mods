@@ -113,7 +113,7 @@ class BitwiseConditionToBooleanVisitor(BaseCstVisitor):
 
     def visit_BinaryOperation(self, node: cst.BinaryOperation) -> bool:  # noqa: N802
         if isinstance(node.operator, (cst.BitAnd, cst.BitOr)) and _is_if_condition(self, node):
-            self.context.paths.add(self.path)
+            self.insert_context()
         return True
 
 

@@ -1,12 +1,12 @@
 from __future__ import annotations
 
-from collections.abc import Collection
+from collections.abc import Collection, Mapping
 from typing import ClassVar, Self
 
 import attrs
 import libcst as cst
 
-from libcst_code_mods.core.cst_context import CstContext
+from libcst_code_mods.core.refactoring_rule import RefactoringRule
 
 
 class BaseMetadataTransformer(cst.CSTTransformer):
@@ -16,6 +16,7 @@ class BaseMetadataTransformer(cst.CSTTransformer):
 @attrs.define
 class BaseCstTransformer(BaseMetadataTransformer):
     @classmethod
-    def from_context(cls, context: CstContext) -> Self:
-        filtered = {f.name: context.data[f.name] for f in attrs.fields(cls) if f.name in context.data}
+    def from_context(cls, rule: RefactoringRule, context: Mapping[str, object]) -> Self:
+        values = {**rule.to_dict(), **context}
+        filtered = {field.name: values[field.name] for field in attrs.fields(cls) if field.name in values}
         return cls(**filtered)

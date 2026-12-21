@@ -255,9 +255,8 @@ class IdentifyPureFunctionsVisitor(BaseCstVisitor):
 
         self.function_dependencies[fqn] = dependencies
 
-        self.context.paths.add(self.path)
-        self.context.data.setdefault("function_dependencies", {}).update(self.function_dependencies)
-        self.context.data.setdefault("function_names", {}).update(self.function_names)
+        self.context.setdefault("function_dependencies", {}).update(self.function_dependencies)
+        self.context.setdefault("function_names", {}).update(self.function_names)
 
 
 def _function_dependencies(visitor: IdentifyPureFunctionsVisitor, node: cst.FunctionDef) -> list[str]:

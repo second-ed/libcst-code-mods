@@ -1,13 +1,16 @@
 from collections.abc import Collection
+from pathlib import Path
 from typing import Any
 
 import libcst.matchers as m
 
-from libcst_code_mods.core.cst_context import CstContext
+from libcst_code_mods.adapters.duck_db_adapter import DuckDbAdapter
 from libcst_code_mods.rules.custom.visitor import CustomDiagnosticVisitor
 
 
-def parse_custom_rule_visitors(config: dict, path: str, context: CstContext) -> list[CustomDiagnosticVisitor]:
+def parse_custom_rule_visitors(
+    config: dict, path: str, root: Path, adapter: DuckDbAdapter
+) -> list[CustomDiagnosticVisitor]:
     """Example:
 
     ```yaml
@@ -31,7 +34,8 @@ def parse_custom_rule_visitors(config: dict, path: str, context: CstContext) -> 
     return [
         CustomDiagnosticVisitor.new(
             path,
-            context,
+            root,
+            adapter,
             rule=rule,
             matcher=_parse_matcher(conf["matcher"]),
             instead=conf.get("instead", f"No instead given for {rule}"),

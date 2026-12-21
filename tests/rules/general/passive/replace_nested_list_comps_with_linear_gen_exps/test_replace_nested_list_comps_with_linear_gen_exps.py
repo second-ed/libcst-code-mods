@@ -15,13 +15,13 @@ PARENT = Path(__file__).parent
 @pytest.mark.parametrize(
     ("case_name", "transformers"), [pytest.param("case_1", [ReplaceNestedListCompsWithLinearGenExps()])]
 )
-def test_replace_nested_list_comps_with_linear_gen_exps(case_name, transformers) -> None:
+def test_replace_nested_list_comps_with_linear_gen_exps(case_name, transformers, adapter) -> None:
     usecase_root = f"{PARENT}/cases/{case_name}"
     before_paths = list(Path(f"{usecase_root}/before").rglob("**/*.py"))
     after_paths = list(Path(f"{usecase_root}/after").rglob("**/*.py"))
 
     refactored_code, _diagnostics = multi_file_refactor(
-        usecase_root, before_paths, transformers, RULE_MAPPING, format_code=True
+        usecase_root, before_paths, transformers, RULE_MAPPING, format_code=True, adapter=adapter
     )
     assert refactored_code
     assert (

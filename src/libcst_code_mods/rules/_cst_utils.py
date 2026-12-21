@@ -16,7 +16,7 @@ def visit_for_if_matches(
     visitor: BaseCstVisitor, node: cst.For, matcher: m.BaseMatcherNode, visit_for: Callable[[cst.For], bool | None]
 ) -> bool | None:
     if m.matches(node, matcher):
-        visitor.context.paths.add(visitor.path)
+        visitor.insert_context()
     return visit_for(node)
 
 
