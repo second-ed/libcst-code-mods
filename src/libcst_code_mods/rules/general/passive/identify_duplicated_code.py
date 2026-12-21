@@ -101,16 +101,27 @@ class IdentifyDuplicatedCodeVisitor(BaseCstVisitor):
                 continue
 
             diagnostics = tuple(
-                Diagnostic(
-                    rule="identify_duplicated_code",
-                    path=Path(entry["path"]),
-                    code_range=CodeRange(
-                        start=cst.metadata.CodePosition(entry["start_line"], entry["start_column"]),
-                        end=cst.metadata.CodePosition(entry["end_line"], entry["end_column"]),
+                sorted(
+                    (
+                        Diagnostic(
+                            rule="identify_duplicated_code",
+                            path=Path(entry["path"]),
+                            code_range=CodeRange(
+                                start=cst.metadata.CodePosition(entry["start_line"], entry["start_column"]),
+                                end=cst.metadata.CodePosition(entry["end_line"], entry["end_column"]),
+                            ),
+                            code=entry["code"],
+                        )
+                        for entry in entries
                     ),
-                    code=entry["code"],
+                    key=lambda diagnostic: (
+                        diagnostic.path.as_posix(),
+                        diagnostic.code_range.start.line,
+                        diagnostic.code_range.start.column,
+                        diagnostic.code_range.end.line,
+                        diagnostic.code_range.end.column,
+                    ),
                 )
-                for entry in entries
             )
 
             agg_diagnostics.append(
