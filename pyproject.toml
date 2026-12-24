@@ -27,6 +27,7 @@ build-backend = "uv_build"
 dev = [
     "hypothesis>=6.152.9",
     "ipykernel>=7.2.0",
+    "mutmut>=3.10.0",
     "polars>=1.41.2",
     "pre-commit>=4.5.1",
     "py-spy>=0.4.2",
