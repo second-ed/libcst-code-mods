@@ -1,0 +1,7 @@
+libcst\_code\_mods.adapters.duck\_db\_adapter module
+====================================================
+
+.. automodule:: libcst_code_mods.adapters.duck_db_adapter
+   :members:
+   :show-inheritance:
+   :undoc-members:

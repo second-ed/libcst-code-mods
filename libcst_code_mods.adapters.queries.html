@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+
+<html lang="en" data-content_root="./">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <title>libcst_code_mods.adapters.queries module &#8212; libcst_code_mods 2026 documentation</title>
+    <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=03e43079" />
+    <link rel="stylesheet" type="text/css" href="_static/classic.css?v=2bf1fcf8" />
+    
+    <script src="_static/documentation_options.js?v=fc6fd62b"></script>
+    <script src="_static/doctools.js?v=fd6eb6e6"></script>
+    <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
+    
+    <link rel="index" title="Index" href="genindex.html" />
+    <link rel="search" title="Search" href="search.html" /> 
+  </head><body>
+    <div class="related" role="navigation" aria-label="Related">
+      <h3>Navigation</h3>
+      <ul>
+        <li class="right" style="margin-right: 10px">
+          <a href="genindex.html" title="General Index"
+             accesskey="I">index</a></li>
+        <li class="right" >
+          <a href="py-modindex.html" title="Python Module Index"
+             >modules</a> |</li>
+        <li class="nav-item nav-item-0"><a href="index.html">libcst_code_mods 2026 documentation</a> &#187;</li>
+        <li class="nav-item nav-item-this"><a href="">libcst_code_mods.adapters.queries module</a></li> 
+      </ul>
+    </div>  
+
+    <div class="document">
+      <div class="documentwrapper">
+        <div class="bodywrapper">
+          <div class="body" role="main">
+            
+  <section id="module-libcst_code_mods.adapters.queries">
+<span id="libcst-code-mods-adapters-queries-module"></span><h1>libcst_code_mods.adapters.queries module<a class="headerlink" href="#module-libcst_code_mods.adapters.queries" title="Link to this heading">¶</a></h1>
+<dl class="py class">
+<dt class="sig sig-object py" id="libcst_code_mods.adapters.queries.SqlQuery">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">libcst_code_mods.adapters.queries.</span></span><span class="sig-name descname"><span class="pre">SqlQuery</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="o"><span class="pre">*</span></span><span class="n"><span class="pre">values</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#libcst_code_mods.adapters.queries.SqlQuery" title="Link to this definition">¶</a></dt>
+<dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">StrEnum</span></code></p>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="libcst_code_mods.adapters.queries.SqlQuery.CREATE_TABLE_CONFIG_CACHE">
+<span class="sig-name descname"><span class="pre">CREATE_TABLE_CONFIG_CACHE</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'CREATE</span> <span class="pre">TABLE</span> <span class="pre">IF</span> <span class="pre">NOT</span> <span class="pre">EXISTS</span> <span class="pre">config_cache</span> <span class="pre">(\n</span>&#160;&#160;&#160; <span class="pre">key</span> <span class="pre">VARCHAR</span> <span class="pre">NOT</span> <span class="pre">NULL,\n</span>&#160;&#160;&#160; <span class="pre">value</span> <span class="pre">VARCHAR</span> <span class="pre">NOT</span> <span class="pre">NULL,\n</span>&#160;&#160;&#160; <span class="pre">PRIMARY</span> <span class="pre">KEY</span> <span class="pre">(key)\n)\n'</span></span><a class="headerlink" href="#libcst_code_mods.adapters.queries.SqlQuery.CREATE_TABLE_CONFIG_CACHE" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="libcst_code_mods.adapters.queries.SqlQuery.CREATE_TABLE_CONTEXT">
+<span class="sig-name descname"><span class="pre">CREATE_TABLE_CONTEXT</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'CREATE</span> <span class="pre">TABLE</span> <span class="pre">IF</span> <span class="pre">NOT</span> <span class="pre">EXISTS</span> <span class="pre">context</span> <span class="pre">(\n</span>&#160;&#160;&#160; <span class="pre">path</span> <span class="pre">VARCHAR</span> <span class="pre">NOT</span> <span class="pre">NULL,\n</span>&#160;&#160;&#160; <span class="pre">rule</span> <span class="pre">VARCHAR</span> <span class="pre">NOT</span> <span class="pre">NULL,\n</span>&#160;&#160;&#160; <span class="pre">context</span> <span class="pre">JSON</span> <span class="pre">NOT</span> <span class="pre">NULL,\n</span>&#160;&#160;&#160; <span class="pre">PRIMARY</span> <span class="pre">KEY</span> <span class="pre">(path,</span> <span class="pre">rule)\n)\n'</span></span><a class="headerlink" href="#libcst_code_mods.adapters.queries.SqlQuery.CREATE_TABLE_CONTEXT" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="libcst_code_mods.adapters.queries.SqlQuery.CREATE_TABLE_DEPENDENCY">
+<span class="sig-name descname"><span class="pre">CREATE_TABLE_DEPENDENCY</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'CREATE</span> <span class="pre">TABLE</span> <span class="pre">IF</span> <span class="pre">NOT</span> <span class="pre">EXISTS</span> <span class="pre">dependency</span> <span class="pre">(\n</span>&#160;&#160;&#160; <span class="pre">importer</span> <span class="pre">VARCHAR</span> <span class="pre">NOT</span> <span class="pre">NULL,\n</span>&#160;&#160;&#160; <span class="pre">imported</span> <span class="pre">VARCHAR</span> <span class="pre">NOT</span> <span class="pre">NULL,\n</span>&#160;&#160;&#160; <span class="pre">dependency_type</span> <span class="pre">dependency_type</span> <span class="pre">NOT</span> <span class="pre">NULL,\n</span>&#160;&#160;&#160; <span class="pre">PRIMARY</span> <span class="pre">KEY</span> <span class="pre">(importer,</span> <span class="pre">imported,</span> <span class="pre">dependency_type)\n)\n'</span></span><a class="headerlink" href="#libcst_code_mods.adapters.queries.SqlQuery.CREATE_TABLE_DEPENDENCY" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="libcst_code_mods.adapters.queries.SqlQuery.CREATE_TABLE_DIAGNOSTIC">
+<span class="sig-name descname"><span class="pre">CREATE_TABLE_DIAGNOSTIC</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'CREATE</span> <span class="pre">TABLE</span> <span class="pre">IF</span> <span class="pre">NOT</span> <span class="pre">EXISTS</span> <span class="pre">diagnostic</span> <span class="pre">(\n</span>&#160;&#160;&#160; <span class="pre">rule</span> <span class="pre">VARCHAR</span> <span class="pre">NOT</span> <span class="pre">NULL,\n</span>&#160;&#160;&#160; <span class="pre">path</span> <span class="pre">VARCHAR</span> <span class="pre">NOT</span> <span class="pre">NULL,\n</span>&#160;&#160;&#160; <span class="pre">start_line</span> <span class="pre">INTEGER</span> <span class="pre">NOT</span> <span class="pre">NULL,\n</span>&#160;&#160;&#160; <span class="pre">start_col</span> <span class="pre">INTEGER</span> <span class="pre">NOT</span> <span class="pre">NULL,\n</span>&#160;&#160;&#160; <span class="pre">end_line</span> <span class="pre">INTEGER</span> <span class="pre">NOT</span> <span class="pre">NULL,\n</span>&#160;&#160;&#160; <span class="pre">end_col</span> <span class="pre">INTEGER</span> <span class="pre">NOT</span> <span class="pre">NULL,\n</span>&#160;&#160;&#160; <span class="pre">code</span> <span class="pre">VARCHAR</span> <span class="pre">NOT</span> <span class="pre">NULL,\n</span>&#160;&#160;&#160; <span class="pre">instead</span> <span class="pre">VARCHAR,\n</span>&#160;&#160;&#160; <span class="pre">PRIMARY</span> <span class="pre">KEY</span> <span class="pre">(rule,</span> <span class="pre">path,</span> <span class="pre">start_line,</span> <span class="pre">start_col,</span> <span class="pre">end_line,</span> <span class="pre">end_col,</span> <span class="pre">code)\n)\n'</span></span><a class="headerlink" href="#libcst_code_mods.adapters.queries.SqlQuery.CREATE_TABLE_DIAGNOSTIC" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="libcst_code_mods.adapters.queries.SqlQuery.CREATE_TABLE_REPO_FILE">
+<span class="sig-name descname"><span class="pre">CREATE_TABLE_REPO_FILE</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'CREATE</span> <span class="pre">TABLE</span> <span class="pre">IF</span> <span class="pre">NOT</span> <span class="pre">EXISTS</span> <span class="pre">repo_file</span> <span class="pre">(\n</span>&#160;&#160;&#160; <span class="pre">path</span> <span class="pre">VARCHAR</span> <span class="pre">NOT</span> <span class="pre">NULL,\n</span>&#160;&#160;&#160; <span class="pre">content_hash</span> <span class="pre">VARCHAR</span> <span class="pre">NOT</span> <span class="pre">NULL,\n</span>&#160;&#160;&#160; <span class="pre">PRIMARY</span> <span class="pre">KEY</span> <span class="pre">(path)\n)\n'</span></span><a class="headerlink" href="#libcst_code_mods.adapters.queries.SqlQuery.CREATE_TABLE_REPO_FILE" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="libcst_code_mods.adapters.queries.SqlQuery.DELETE_CONTEXT">
+<span class="sig-name descname"><span class="pre">DELETE_CONTEXT</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'DELETE</span> <span class="pre">FROM</span> <span class="pre">context\nWHERE</span> <span class="pre">path</span> <span class="pre">IN</span> <span class="pre">$paths\n</span>&#160; <span class="pre">AND</span> <span class="pre">rule</span> <span class="pre">IN</span> <span class="pre">$rules\n'</span></span><a class="headerlink" href="#libcst_code_mods.adapters.queries.SqlQuery.DELETE_CONTEXT" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="libcst_code_mods.adapters.queries.SqlQuery.DELETE_DEPENDENCY">
+<span class="sig-name descname"><span class="pre">DELETE_DEPENDENCY</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'DELETE</span> <span class="pre">FROM</span> <span class="pre">dependency\nWHERE</span> <span class="pre">importer</span> <span class="pre">IN</span> <span class="pre">$importers\n'</span></span><a class="headerlink" href="#libcst_code_mods.adapters.queries.SqlQuery.DELETE_DEPENDENCY" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="libcst_code_mods.adapters.queries.SqlQuery.DELETE_DIAGNOSTIC">
+<span class="sig-name descname"><span class="pre">DELETE_DIAGNOSTIC</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'DELETE</span> <span class="pre">FROM</span> <span class="pre">diagnostic\nWHERE</span> <span class="pre">path</span> <span class="pre">IN</span> <span class="pre">$paths\n</span>&#160; <span class="pre">AND</span> <span class="pre">rule</span> <span class="pre">IN</span> <span class="pre">$rules\n'</span></span><a class="headerlink" href="#libcst_code_mods.adapters.queries.SqlQuery.DELETE_DIAGNOSTIC" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="libcst_code_mods.adapters.queries.SqlQuery.GET_CHANGED_FILES">
+<span class="sig-name descname"><span class="pre">GET_CHANGED_FILES</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">&quot;WITH</span> <span class="pre">RECURSIVE</span> <span class="pre">requested_files</span> <span class="pre">AS</span> <span class="pre">(\n</span>&#160;&#160;&#160; <span class="pre">SELECT\n</span>&#160;&#160;&#160;&#160;&#160;&#160;&#160; <span class="pre">files.path,\n</span>&#160;&#160;&#160;&#160;&#160;&#160;&#160; <span class="pre">list_extract($content_hashes,</span> <span class="pre">files.position)</span> <span class="pre">AS</span> <span class="pre">content_hash\n</span>&#160;&#160;&#160; <span class="pre">FROM</span> <span class="pre">UNNEST($paths)\n</span>&#160;&#160;&#160;&#160;&#160;&#160;&#160; <span class="pre">WITH</span> <span class="pre">ORDINALITY</span> <span class="pre">AS</span> <span class="pre">files(path,</span> <span class="pre">position)\n),</span> <span class="pre">changed_files</span> <span class="pre">AS</span> <span class="pre">(\n</span>&#160;&#160;&#160; <span class="pre">SELECT</span> <span class="pre">files.path\n</span>&#160;&#160;&#160; <span class="pre">FROM</span> <span class="pre">requested_files</span> <span class="pre">AS</span> <span class="pre">files\n</span>&#160;&#160;&#160; <span class="pre">LEFT</span> <span class="pre">JOIN</span> <span class="pre">repo_file\n</span>&#160;&#160;&#160;&#160;&#160;&#160;&#160; <span class="pre">ON</span> <span class="pre">repo_file.path</span> <span class="pre">=</span> <span class="pre">files.path\n</span>&#160;&#160;&#160; <span class="pre">LEFT</span> <span class="pre">JOIN</span> <span class="pre">config_cache\n</span>&#160;&#160;&#160;&#160;&#160;&#160;&#160; <span class="pre">ON</span> <span class="pre">config_cache.key</span> <span class="pre">=</span> <span class="pre">'refactoring-rules-config'\n</span>&#160;&#160;&#160; <span class="pre">WHERE</span> <span class="pre">config_cache.value</span> <span class="pre">IS</span> <span class="pre">NULL\n</span>&#160;&#160;&#160;&#160;&#160;&#160;&#160; <span class="pre">OR</span> <span class="pre">config_cache.value</span> <span class="pre">&lt;&gt;</span> <span class="pre">$config_hash\n</span>&#160;&#160;&#160;&#160;&#160;&#160;&#160; <span class="pre">OR</span> <span class="pre">repo_file.content_hash</span> <span class="pre">IS</span> <span class="pre">NULL\n</span>&#160;&#160;&#160;&#160;&#160;&#160;&#160; <span class="pre">OR</span> <span class="pre">repo_file.content_hash</span> <span class="pre">&lt;&gt;</span> <span class="pre">files.content_hash\n),</span> <span class="pre">reverse_dependents(importer,</span> <span class="pre">imported)</span> <span class="pre">AS</span> <span class="pre">(\n</span>&#160;&#160;&#160; <span class="pre">SELECT</span> <span class="pre">dependency.importer,</span> <span class="pre">dependency.imported\n</span>&#160;&#160;&#160; <span class="pre">FROM</span> <span class="pre">dependency\n</span>&#160;&#160;&#160; <span class="pre">JOIN</span> <span class="pre">changed_files\n</span>&#160;&#160;&#160;&#160;&#160;&#160;&#160; <span class="pre">ON</span> <span class="pre">dependency.imported</span> <span class="pre">=</span> <span class="pre">changed_files.path\n\n</span>&#160;&#160;&#160; <span class="pre">UNION\n\n</span>&#160;&#160;&#160; <span class="pre">SELECT</span> <span class="pre">dependency.importer,</span> <span class="pre">dependency.imported\n</span>&#160;&#160;&#160; <span class="pre">FROM</span> <span class="pre">dependency\n</span>&#160;&#160;&#160; <span class="pre">JOIN</span> <span class="pre">reverse_dependents\n</span>&#160;&#160;&#160;&#160;&#160;&#160;&#160; <span class="pre">ON</span> <span class="pre">dependency.imported</span> <span class="pre">=</span> <span class="pre">reverse_dependents.importer\n)\nSELECT</span> <span class="pre">path</span> <span class="pre">FROM</span> <span class="pre">changed_files\nUNION\nSELECT</span> <span class="pre">DISTINCT</span> <span class="pre">importer</span> <span class="pre">FROM</span> <span class="pre">reverse_dependents\n&quot;</span></span><a class="headerlink" href="#libcst_code_mods.adapters.queries.SqlQuery.GET_CHANGED_FILES" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="libcst_code_mods.adapters.queries.SqlQuery.GET_CONTEXT">
+<span class="sig-name descname"><span class="pre">GET_CONTEXT</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'SELECT</span> <span class="pre">path,</span> <span class="pre">rule,</span> <span class="pre">context\nFROM</span> <span class="pre">context\nWHERE</span> <span class="pre">path</span> <span class="pre">IN</span> <span class="pre">$paths\n</span>&#160; <span class="pre">AND</span> <span class="pre">rule</span> <span class="pre">IN</span> <span class="pre">$rules\n'</span></span><a class="headerlink" href="#libcst_code_mods.adapters.queries.SqlQuery.GET_CONTEXT" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="libcst_code_mods.adapters.queries.SqlQuery.GET_DIAGNOSTIC">
+<span class="sig-name descname"><span class="pre">GET_DIAGNOSTIC</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">&quot;SELECT\n</span>&#160;&#160;&#160; <span class="pre">rule,\n</span>&#160;&#160;&#160; <span class="pre">CASE\n</span>&#160;&#160;&#160;&#160;&#160;&#160;&#160; <span class="pre">WHEN</span> <span class="pre">STARTS_WITH(path,</span> <span class="pre">$root)\n</span>&#160;&#160;&#160;&#160;&#160;&#160;&#160; <span class="pre">THEN</span> <span class="pre">LTRIM(SUBSTRING(path,</span> <span class="pre">LENGTH($root)</span> <span class="pre">+</span> <span class="pre">1),</span> <span class="pre">'/')\n</span>&#160;&#160;&#160;&#160;&#160;&#160;&#160; <span class="pre">ELSE</span> <span class="pre">path\n</span>&#160;&#160;&#160; <span class="pre">END</span> <span class="pre">AS</span> <span class="pre">path,\n</span>&#160;&#160;&#160; <span class="pre">start_line,\n</span>&#160;&#160;&#160; <span class="pre">start_col,\n</span>&#160;&#160;&#160; <span class="pre">end_line,\n</span>&#160;&#160;&#160; <span class="pre">end_col,\n</span>&#160;&#160;&#160; <span class="pre">code,\n</span>&#160;&#160;&#160; <span class="pre">instead\nFROM</span> <span class="pre">diagnostic\nWHERE</span> <span class="pre">path</span> <span class="pre">IN</span> <span class="pre">$paths\n</span>&#160; <span class="pre">AND</span> <span class="pre">rule</span> <span class="pre">IN</span> <span class="pre">$rules\nORDER</span> <span class="pre">BY</span> <span class="pre">path,</span> <span class="pre">start_line,</span> <span class="pre">start_col,</span> <span class="pre">rule\n&quot;</span></span><a class="headerlink" href="#libcst_code_mods.adapters.queries.SqlQuery.GET_DIAGNOSTIC" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="libcst_code_mods.adapters.queries.SqlQuery.GET_REVERSE_DEPENDENTS">
+<span class="sig-name descname"><span class="pre">GET_REVERSE_DEPENDENTS</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'WITH</span> <span class="pre">RECURSIVE</span> <span class="pre">reverse_dependents(importer,</span> <span class="pre">imported)</span> <span class="pre">AS</span> <span class="pre">(\n</span>&#160;&#160;&#160; <span class="pre">SELECT</span> <span class="pre">dependency.importer,</span> <span class="pre">dependency.imported\n</span>&#160;&#160;&#160; <span class="pre">FROM</span> <span class="pre">dependency\n</span>&#160;&#160;&#160; <span class="pre">WHERE</span> <span class="pre">dependency.imported</span> <span class="pre">IN</span> <span class="pre">$imported\n\n</span>&#160;&#160;&#160; <span class="pre">UNION\n\n</span>&#160;&#160;&#160; <span class="pre">SELECT</span> <span class="pre">dependency.importer,</span> <span class="pre">dependency.imported\n</span>&#160;&#160;&#160; <span class="pre">FROM</span> <span class="pre">dependency\n</span>&#160;&#160;&#160; <span class="pre">JOIN</span> <span class="pre">reverse_dependents\n</span>&#160;&#160;&#160;&#160;&#160;&#160;&#160; <span class="pre">ON</span> <span class="pre">dependency.imported</span> <span class="pre">=</span> <span class="pre">reverse_dependents.importer\n)\nSELECT</span> <span class="pre">DISTINCT</span> <span class="pre">importer\nFROM</span> <span class="pre">reverse_dependents\n'</span></span><a class="headerlink" href="#libcst_code_mods.adapters.queries.SqlQuery.GET_REVERSE_DEPENDENTS" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="libcst_code_mods.adapters.queries.SqlQuery.INSERT_CONFIG_CACHE">
+<span class="sig-name descname"><span class="pre">INSERT_CONFIG_CACHE</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'INSERT</span> <span class="pre">OR</span> <span class="pre">REPLACE</span> <span class="pre">INTO</span> <span class="pre">config_cache\n(key,</span> <span class="pre">value)\nVALUES</span> <span class="pre">($key,</span> <span class="pre">$value)\n'</span></span><a class="headerlink" href="#libcst_code_mods.adapters.queries.SqlQuery.INSERT_CONFIG_CACHE" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="libcst_code_mods.adapters.queries.SqlQuery.INSERT_CONTEXT">
+<span class="sig-name descname"><span class="pre">INSERT_CONTEXT</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'INSERT</span> <span class="pre">OR</span> <span class="pre">REPLACE</span> <span class="pre">INTO</span> <span class="pre">context\n(path,</span> <span class="pre">rule,</span> <span class="pre">context)\nVALUES</span> <span class="pre">($path,</span> <span class="pre">$rule,</span> <span class="pre">$context)\n'</span></span><a class="headerlink" href="#libcst_code_mods.adapters.queries.SqlQuery.INSERT_CONTEXT" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="libcst_code_mods.adapters.queries.SqlQuery.INSERT_DEPENDENCY">
+<span class="sig-name descname"><span class="pre">INSERT_DEPENDENCY</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'INSERT</span> <span class="pre">OR</span> <span class="pre">REPLACE</span> <span class="pre">INTO</span> <span class="pre">dependency\n(importer,</span> <span class="pre">imported,</span> <span class="pre">dependency_type)\nVALUES</span> <span class="pre">($importer,</span> <span class="pre">$imported,</span> <span class="pre">$dependency_type)\n'</span></span><a class="headerlink" href="#libcst_code_mods.adapters.queries.SqlQuery.INSERT_DEPENDENCY" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="libcst_code_mods.adapters.queries.SqlQuery.INSERT_DIAGNOSTIC">
+<span class="sig-name descname"><span class="pre">INSERT_DIAGNOSTIC</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'INSERT</span> <span class="pre">OR</span> <span class="pre">REPLACE</span> <span class="pre">INTO</span> <span class="pre">diagnostic\n(rule,</span> <span class="pre">path,</span> <span class="pre">start_line,</span> <span class="pre">start_col,</span> <span class="pre">end_line,</span> <span class="pre">end_col,</span> <span class="pre">code,</span> <span class="pre">instead)\nVALUES</span> <span class="pre">($rule,</span> <span class="pre">$path,</span> <span class="pre">$start_line,</span> <span class="pre">$start_col,</span> <span class="pre">$end_line,</span> <span class="pre">$end_col,</span> <span class="pre">$code,</span> <span class="pre">$instead)\n'</span></span><a class="headerlink" href="#libcst_code_mods.adapters.queries.SqlQuery.INSERT_DIAGNOSTIC" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="libcst_code_mods.adapters.queries.SqlQuery.INSERT_REPO_FILE">
+<span class="sig-name descname"><span class="pre">INSERT_REPO_FILE</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'INSERT</span> <span class="pre">OR</span> <span class="pre">REPLACE</span> <span class="pre">INTO</span> <span class="pre">repo_file\n(path,</span> <span class="pre">content_hash)\nVALUES</span> <span class="pre">($path,</span> <span class="pre">$content_hash)\n'</span></span><a class="headerlink" href="#libcst_code_mods.adapters.queries.SqlQuery.INSERT_REPO_FILE" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="libcst_code_mods.adapters.queries.SqlType">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">libcst_code_mods.adapters.queries.</span></span><span class="sig-name descname"><span class="pre">SqlType</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="o"><span class="pre">*</span></span><span class="n"><span class="pre">values</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#libcst_code_mods.adapters.queries.SqlType" title="Link to this definition">¶</a></dt>
+<dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">StrEnum</span></code></p>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="libcst_code_mods.adapters.queries.SqlType.ARG_TYPE">
+<span class="sig-name descname"><span class="pre">ARG_TYPE</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">&quot;CREATE</span> <span class="pre">TYPE</span> <span class="pre">IF</span> <span class="pre">NOT</span> <span class="pre">EXISTS</span> <span class="pre">arg_type</span> <span class="pre">AS</span> <span class="pre">ENUM</span> <span class="pre">('positional',</span> <span class="pre">'keyword')\n&quot;</span></span><a class="headerlink" href="#libcst_code_mods.adapters.queries.SqlType.ARG_TYPE" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="libcst_code_mods.adapters.queries.SqlType.DEPENDENCY_TYPE">
+<span class="sig-name descname"><span class="pre">DEPENDENCY_TYPE</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">&quot;CREATE</span> <span class="pre">TYPE</span> <span class="pre">IF</span> <span class="pre">NOT</span> <span class="pre">EXISTS</span> <span class="pre">dependency_type</span> <span class="pre">AS</span> <span class="pre">ENUM</span> <span class="pre">('import')\n&quot;</span></span><a class="headerlink" href="#libcst_code_mods.adapters.queries.SqlType.DEPENDENCY_TYPE" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="libcst_code_mods.adapters.queries.SqlType.PARAM_TYPE">
+<span class="sig-name descname"><span class="pre">PARAM_TYPE</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">&quot;CREATE</span> <span class="pre">TYPE</span> <span class="pre">IF</span> <span class="pre">NOT</span> <span class="pre">EXISTS</span> <span class="pre">param_type</span> <span class="pre">AS</span> <span class="pre">ENUM</span> <span class="pre">('positional_only',</span> <span class="pre">'positional_or_keyword',</span> <span class="pre">'keyword_only',</span> <span class="pre">'var_positional',</span> <span class="pre">'var_keyword')\n&quot;</span></span><a class="headerlink" href="#libcst_code_mods.adapters.queries.SqlType.PARAM_TYPE" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+</dd></dl>
+
+</section>
+
+
+            <div class="clearer"></div>
+          </div>
+        </div>
+      </div>
+      <div class="sphinxsidebar" role="navigation" aria-label="Main">
+        <div class="sphinxsidebarwrapper">
+  <div>
+    <h3><a href="index.html">Table of Contents</a></h3>
+    <ul>
+<li><a class="reference internal" href="#">libcst_code_mods.adapters.queries module</a><ul>
+<li><a class="reference internal" href="#libcst_code_mods.adapters.queries.SqlQuery"><code class="docutils literal notranslate"><span class="pre">SqlQuery</span></code></a><ul>
+<li><a class="reference internal" href="#libcst_code_mods.adapters.queries.SqlQuery.CREATE_TABLE_CONFIG_CACHE"><code class="docutils literal notranslate"><span class="pre">SqlQuery.CREATE_TABLE_CONFIG_CACHE</span></code></a></li>
+<li><a class="reference internal" href="#libcst_code_mods.adapters.queries.SqlQuery.CREATE_TABLE_CONTEXT"><code class="docutils literal notranslate"><span class="pre">SqlQuery.CREATE_TABLE_CONTEXT</span></code></a></li>
+<li><a class="reference internal" href="#libcst_code_mods.adapters.queries.SqlQuery.CREATE_TABLE_DEPENDENCY"><code class="docutils literal notranslate"><span class="pre">SqlQuery.CREATE_TABLE_DEPENDENCY</span></code></a></li>
+<li><a class="reference internal" href="#libcst_code_mods.adapters.queries.SqlQuery.CREATE_TABLE_DIAGNOSTIC"><code class="docutils literal notranslate"><span class="pre">SqlQuery.CREATE_TABLE_DIAGNOSTIC</span></code></a></li>
+<li><a class="reference internal" href="#libcst_code_mods.adapters.queries.SqlQuery.CREATE_TABLE_REPO_FILE"><code class="docutils literal notranslate"><span class="pre">SqlQuery.CREATE_TABLE_REPO_FILE</span></code></a></li>
+<li><a class="reference internal" href="#libcst_code_mods.adapters.queries.SqlQuery.DELETE_CONTEXT"><code class="docutils literal notranslate"><span class="pre">SqlQuery.DELETE_CONTEXT</span></code></a></li>
+<li><a class="reference internal" href="#libcst_code_mods.adapters.queries.SqlQuery.DELETE_DEPENDENCY"><code class="docutils literal notranslate"><span class="pre">SqlQuery.DELETE_DEPENDENCY</span></code></a></li>
+<li><a class="reference internal" href="#libcst_code_mods.adapters.queries.SqlQuery.DELETE_DIAGNOSTIC"><code class="docutils literal notranslate"><span class="pre">SqlQuery.DELETE_DIAGNOSTIC</span></code></a></li>
+<li><a class="reference internal" href="#libcst_code_mods.adapters.queries.SqlQuery.GET_CHANGED_FILES"><code class="docutils literal notranslate"><span class="pre">SqlQuery.GET_CHANGED_FILES</span></code></a></li>
+<li><a class="reference internal" href="#libcst_code_mods.adapters.queries.SqlQuery.GET_CONTEXT"><code class="docutils literal notranslate"><span class="pre">SqlQuery.GET_CONTEXT</span></code></a></li>
+<li><a class="reference internal" href="#libcst_code_mods.adapters.queries.SqlQuery.GET_DIAGNOSTIC"><code class="docutils literal notranslate"><span class="pre">SqlQuery.GET_DIAGNOSTIC</span></code></a></li>
+<li><a class="reference internal" href="#libcst_code_mods.adapters.queries.SqlQuery.GET_REVERSE_DEPENDENTS"><code class="docutils literal notranslate"><span class="pre">SqlQuery.GET_REVERSE_DEPENDENTS</span></code></a></li>
+<li><a class="reference internal" href="#libcst_code_mods.adapters.queries.SqlQuery.INSERT_CONFIG_CACHE"><code class="docutils literal notranslate"><span class="pre">SqlQuery.INSERT_CONFIG_CACHE</span></code></a></li>
+<li><a class="reference internal" href="#libcst_code_mods.adapters.queries.SqlQuery.INSERT_CONTEXT"><code class="docutils literal notranslate"><span class="pre">SqlQuery.INSERT_CONTEXT</span></code></a></li>
+<li><a class="reference internal" href="#libcst_code_mods.adapters.queries.SqlQuery.INSERT_DEPENDENCY"><code class="docutils literal notranslate"><span class="pre">SqlQuery.INSERT_DEPENDENCY</span></code></a></li>
+<li><a class="reference internal" href="#libcst_code_mods.adapters.queries.SqlQuery.INSERT_DIAGNOSTIC"><code class="docutils literal notranslate"><span class="pre">SqlQuery.INSERT_DIAGNOSTIC</span></code></a></li>
+<li><a class="reference internal" href="#libcst_code_mods.adapters.queries.SqlQuery.INSERT_REPO_FILE"><code class="docutils literal notranslate"><span class="pre">SqlQuery.INSERT_REPO_FILE</span></code></a></li>
+</ul>
+</li>
+<li><a class="reference internal" href="#libcst_code_mods.adapters.queries.SqlType"><code class="docutils literal notranslate"><span class="pre">SqlType</span></code></a><ul>
+<li><a class="reference internal" href="#libcst_code_mods.adapters.queries.SqlType.ARG_TYPE"><code class="docutils literal notranslate"><span class="pre">SqlType.ARG_TYPE</span></code></a></li>
+<li><a class="reference internal" href="#libcst_code_mods.adapters.queries.SqlType.DEPENDENCY_TYPE"><code class="docutils literal notranslate"><span class="pre">SqlType.DEPENDENCY_TYPE</span></code></a></li>
+<li><a class="reference internal" href="#libcst_code_mods.adapters.queries.SqlType.PARAM_TYPE"><code class="docutils literal notranslate"><span class="pre">SqlType.PARAM_TYPE</span></code></a></li>
+</ul>
+</li>
+</ul>
+</li>
+</ul>
+
+  </div>
+  <div role="note" aria-label="source link">
+    <h3>This Page</h3>
+    <ul class="this-page-menu">
+      <li><a href="_sources/libcst_code_mods.adapters.queries.rst.txt"
+            rel="nofollow">Show Source</a></li>
+    </ul>
+   </div>
+<search id="searchbox" style="display: none" role="search">
+  <h3 id="searchlabel">Quick search</h3>
+    <div class="searchformwrapper">
+    <form class="search" action="search.html" method="get">
+      <input type="text" name="q" aria-labelledby="searchlabel" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"/>
+      <input type="submit" value="Go" />
+    </form>
+    </div>
+</search>
+<script>document.getElementById('searchbox').style.display = "block"</script>
+        </div>
+      </div>
+      <div class="clearer"></div>
+    </div>
+    <div class="related" role="navigation" aria-label="Related">
+      <h3>Navigation</h3>
+      <ul>
+        <li class="right" style="margin-right: 10px">
+          <a href="genindex.html" title="General Index"
+             >index</a></li>
+        <li class="right" >
+          <a href="py-modindex.html" title="Python Module Index"
+             >modules</a> |</li>
+        <li class="nav-item nav-item-0"><a href="index.html">libcst_code_mods 2026 documentation</a> &#187;</li>
+        <li class="nav-item nav-item-this"><a href="">libcst_code_mods.adapters.queries module</a></li> 
+      </ul>
+    </div>
+    <div class="footer" role="contentinfo">
+    &#169; Copyright 2026, Ed Cuss.
+      Created using <a href="https://www.sphinx-doc.org/">Sphinx</a> 9.1.1.
+    </div>
+  </body>
+</html>
