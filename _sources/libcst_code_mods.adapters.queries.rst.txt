@@ -1,0 +1,7 @@
+libcst\_code\_mods.adapters.queries module
+==========================================
+
+.. automodule:: libcst_code_mods.adapters.queries
+   :members:
+   :show-inheritance:
+   :undoc-members:

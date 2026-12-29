@@ -1,0 +1,7 @@
+libcst\_code\_mods.visitors.dependency\_visitor module
+======================================================
+
+.. automodule:: libcst_code_mods.visitors.dependency_visitor
+   :members:
+   :show-inheritance:
+   :undoc-members:

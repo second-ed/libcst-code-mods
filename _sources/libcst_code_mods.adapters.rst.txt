@@ -1,0 +1,19 @@
+libcst\_code\_mods.adapters package
+===================================
+
+Submodules
+----------
+
+.. toctree::
+   :maxdepth: 4
+
+   libcst_code_mods.adapters.duck_db_adapter
+   libcst_code_mods.adapters.queries
+
+Module contents
+---------------
+
+.. automodule:: libcst_code_mods.adapters
+   :members:
+   :show-inheritance:
+   :undoc-members:
