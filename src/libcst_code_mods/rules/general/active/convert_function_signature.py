@@ -49,12 +49,13 @@ class ConvertFunctionSignature(RefactoringRule):
 class ConvertFunctionSignatureVisitor(BaseCstVisitor):
     fn_name: str
 
-    def visit_FunctionDef(self, node: cst.FunctionDef) -> None:  # noqa: N802
+    def visit_FunctionDef(self, node: cst.FunctionDef) -> bool | None:  # noqa: N802
         if not m.matches(node, m.FunctionDef(m.Name(self.fn_name))):
-            return
+            return None
 
         positional_map: dict[int, str] = {i: param.name.value for i, param in enumerate(node.params.params)}
         self.context["positional_map"] = positional_map
+        return super().visit_FunctionDef(node)
 
     def visit_Call(self, node: cst.Call) -> bool | None:  # noqa: N802
 

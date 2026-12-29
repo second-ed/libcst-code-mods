@@ -39,6 +39,8 @@ class BaseCstVisitor(BaseMetadataVisitor):
         if self.context:
             self.adapter.insert_context(self.path, rule_name, dict(self.context))
 
+        self.adapter.flush()
+
     def insert_context(self) -> None:
         self.adapter.insert_context(self.path, self.rule_name, dict(self.context))
 
