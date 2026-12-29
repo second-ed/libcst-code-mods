@@ -35,17 +35,17 @@ def test_cache_supports_an_in_memory_database(tmp_path: Path) -> None:
 
 
 def test_cache_invalidates_reverse_dependents(tmp_path: Path) -> None:
-    imported = tmp_path / "imported.py"
-    importer = tmp_path / "importer.py"
-    imported.write_text("value = 1\n")
-    importer.write_text("from imported import value\n")
+    from_node = tmp_path / "from_node.py"
+    to_node = tmp_path / "to_node.py"
+    from_node.write_text("value = 1\n")
+    to_node.write_text("from from_node import value\n")
     cache_path = tmp_path / "cache" / "cache"
 
-    first = RefactoringCache.new(_config(), [imported, importer], cache_path)
-    first.adapter.insert_dependency(importer.resolve(), imported.resolve())
+    first = RefactoringCache.new(_config(), [from_node, to_node], cache_path)
+    first.adapter.insert_dependency(to_node.resolve(), from_node.resolve())
     first.update()
 
-    imported.write_text("value = 2\n")
-    changed = RefactoringCache.new(_config(), [imported, importer], cache_path)
+    from_node.write_text("value = 2\n")
+    changed = RefactoringCache.new(_config(), [from_node, to_node], cache_path)
 
-    assert set(changed.paths_to_process) == {imported.resolve(), importer.resolve()}
+    assert set(changed.paths_to_process) == {from_node.resolve(), to_node.resolve()}

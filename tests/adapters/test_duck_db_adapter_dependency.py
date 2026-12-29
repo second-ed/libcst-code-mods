@@ -4,28 +4,28 @@ from libcst_code_mods.adapters.duck_db_adapter import DuckDbAdapter
 
 
 def test_dependency_rows_use_importer_and_imported(adapter: DuckDbAdapter, tmp_path: Path) -> None:
-    importer = tmp_path / "importer.py"
-    imported = tmp_path / "imported.py"
+    to_node = tmp_path / "to_node.py"
+    from_node = tmp_path / "from_node.py"
 
-    adapter.insert_dependency(importer, imported)
+    adapter.insert_dependency(to_node, from_node)
 
-    rows = adapter.query("SELECT importer, imported FROM dependency").to_dicts()
+    rows = adapter.query("SELECT to_node, from_node FROM dependency").to_dicts()
 
-    assert rows == [{"importer": str(importer), "imported": str(imported)}]
+    assert rows == [{"to_node": str(to_node), "from_node": str(from_node)}]
 
 
 def test_delete_dependencies_removes_only_selected_importers(adapter: DuckDbAdapter, tmp_path: Path) -> None:
     first = tmp_path / "first.py"
     second = tmp_path / "second.py"
-    imported = tmp_path / "imported.py"
-    adapter.insert_dependency(first, imported)
-    adapter.insert_dependency(second, imported)
+    from_node = tmp_path / "from_node.py"
+    adapter.insert_dependency(first, from_node)
+    adapter.insert_dependency(second, from_node)
 
     adapter.delete_dependencies([first])
 
-    rows = adapter.query("SELECT importer FROM dependency").to_dicts()
+    rows = adapter.query("SELECT to_node FROM dependency").to_dicts()
 
-    assert rows == [{"importer": str(second)}]
+    assert rows == [{"to_node": str(second)}]
 
 
 def test_get_reverse_dependents_includes_transitive_importers(adapter: DuckDbAdapter, tmp_path: Path) -> None:

@@ -1,2 +1,2 @@
 DELETE FROM dependency
-WHERE importer IN $importers
+WHERE to_node IN $importers

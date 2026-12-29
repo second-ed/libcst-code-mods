@@ -1,6 +1,6 @@
 CREATE TABLE IF NOT EXISTS dependency (
-    importer VARCHAR NOT NULL,
-    imported VARCHAR NOT NULL,
+    to_node VARCHAR NOT NULL,
+    from_node VARCHAR NOT NULL,
     dependency_type dependency_type NOT NULL,
-    PRIMARY KEY (importer, imported, dependency_type)
+    PRIMARY KEY (to_node, from_node, dependency_type)
 )

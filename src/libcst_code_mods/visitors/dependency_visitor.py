@@ -15,13 +15,15 @@ class DependencyVisitor(BaseCstVisitor):
     def visit_Import(self, node: cst.Import) -> None:  # noqa: N802
         for alias in node.names:
             if (
-                imported := module_to_path(get_full_name_for_node(alias.name), self.roots_config.source_root)
+                from_node := module_to_path(get_full_name_for_node(alias.name), self.roots_config.source_root)
             ) is not None:
-                self.adapter.insert_dependency(Path(self.path), imported)
+                self.adapter.insert_dependency(Path(self.path), from_node)
 
     def visit_ImportFrom(self, node: cst.ImportFrom) -> None:  # noqa: N802
-        if (imported := module_to_path(get_full_name_for_node(node.module), self.roots_config.source_root)) is not None:
-            self.adapter.insert_dependency(Path(self.path), imported)
+        if (
+            from_node := module_to_path(get_full_name_for_node(node.module), self.roots_config.source_root)
+        ) is not None:
+            self.adapter.insert_dependency(Path(self.path), from_node)
 
 
 def module_to_path(module: str | None, root: Path) -> Path | None:

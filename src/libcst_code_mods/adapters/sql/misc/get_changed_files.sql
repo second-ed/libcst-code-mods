@@ -15,19 +15,19 @@ WITH RECURSIVE requested_files AS (
         OR config_cache.value <> $config_hash
         OR repo_file.content_hash IS NULL
         OR repo_file.content_hash <> files.content_hash
-), reverse_dependents(importer, imported) AS (
-    SELECT dependency.importer, dependency.imported
+), reverse_dependents(to_node, from_node) AS (
+    SELECT dependency.to_node, dependency.from_node
     FROM dependency
     JOIN changed_files
-        ON dependency.imported = changed_files.path
+        ON dependency.from_node = changed_files.path
 
     UNION
 
-    SELECT dependency.importer, dependency.imported
+    SELECT dependency.to_node, dependency.from_node
     FROM dependency
     JOIN reverse_dependents
-        ON dependency.imported = reverse_dependents.importer
+        ON dependency.from_node = reverse_dependents.to_node
 )
 SELECT path FROM changed_files
 UNION
-SELECT DISTINCT importer FROM reverse_dependents
+SELECT DISTINCT to_node FROM reverse_dependents
